@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shuttle-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-21",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "d1_databases": [
+    {
+      // Code accesses this as c.env.DB
+      "binding": "DB",
+      "database_name": "shuttle-db",
+      // Placeholder: local dev doesn't need a real ID.
+      // Replace with the output of `wrangler d1 create shuttle-db` before deploying.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "observability": { "enabled": true }
+}

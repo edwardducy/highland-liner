@@ -1,0 +1,8 @@
+packages:
+  - "packages/*"
+
+# pnpm blocks dependency install scripts by default; these two need them
+# (esbuild = bundler binary, workerd = local Workers runtime).
+allowBuilds:
+  esbuild: true
+  workerd: true
