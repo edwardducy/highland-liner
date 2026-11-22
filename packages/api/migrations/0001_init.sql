@@ -2,6 +2,7 @@
 
 CREATE TABLE stops (
   id         INTEGER PRIMARY KEY,
+  slug       TEXT NOT NULL UNIQUE CHECK (slug <> '' AND slug NOT GLOB '*[^a-z0-9-]*'),
   name       TEXT NOT NULL,
   city       TEXT NOT NULL,
   province   TEXT NOT NULL,
