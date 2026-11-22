@@ -59,3 +59,14 @@ export async function searchTrips(
     )
     .orderBy(asc(trips.scheduled_departure_at), asc(trips.id));
 }
+
+export async function findSeatCountByTripId(database: D1Database, tripId: number): Promise<number | undefined> {
+  const bus = await drizzle(database)
+    .select({ seat_count: buses.seat_count })
+    .from(trips)
+    .innerJoin(buses, eq(buses.id, trips.bus_id))
+    .where(eq(trips.id, tripId))
+    .get();
+
+  return bus?.seat_count;
+}

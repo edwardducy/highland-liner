@@ -40,3 +40,13 @@ export const TripSearchResponseSchema = z.object({
   trips: z.array(TripSearchResultSchema),
 });
 export type TripSearchResponse = z.infer<typeof TripSearchResponseSchema>;
+
+export const TripSeatsParamsSchema = z.object({
+  tripId: z.string().regex(/^[1-9][0-9]*$/, "Must be a whole number above 0").transform(Number),
+});
+
+export const TripSeatsResponseSchema = z.object({
+  seat_count: z.number().int(),
+  taken_seats: z.array(z.number().int()),
+});
+export type TripSeatsResponse = z.infer<typeof TripSeatsResponseSchema>;
