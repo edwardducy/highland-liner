@@ -2,7 +2,7 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { tickets } from "../db/tables";
 
-export async function findTakenSeats(database: D1Database, tripId: number): Promise<number[]> {
+export async function findTakenSeatsByTripId(database: D1Database, tripId: number): Promise<number[]> {
   const validTickets = await drizzle(database)
     .select({ seat_number: tickets.seat_number })
     .from(tickets)

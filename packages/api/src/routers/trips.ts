@@ -7,7 +7,7 @@ import {
 } from "@shuttle/shared";
 import { validate } from "../middleware/validate";
 import { findStopIdBySlug } from "../repositories/stops";
-import { findTakenSeats } from "../repositories/tickets";
+import { findTakenSeatsByTripId } from "../repositories/tickets";
 import { findSeatCountByTripId, searchTrips } from "../repositories/trips";
 import { getStartAndEndOfDay } from "../utils/time";
 
@@ -45,7 +45,7 @@ tripRouter.get("/:tripId/seats", validate("param", TripSeatsParamsSchema), async
     return context.json({ error: "Trip not found" }, 404);
   }
 
-  const takenSeats = await findTakenSeats(context.env.DB, tripId);
+  const takenSeats = await findTakenSeatsByTripId(context.env.DB, tripId);
 
   const responseBody: TripSeatsResponse = { seat_count: seatCount, taken_seats: takenSeats };
   return context.json(responseBody);
