@@ -8,6 +8,8 @@
     "cf-typegen": "wrangler types",
     "postinstall": "wrangler types",
     "db:migrate:local": "wrangler d1 migrations apply shuttle-db --local",
+    "db:seed": "wrangler d1 execute shuttle-db --local --file=seed.sql",
+    "db:reset": "rm -rf .wrangler/state/v3/d1 && pnpm db:migrate:local && pnpm db:seed",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
