@@ -97,6 +97,10 @@ CREATE TABLE bookings (
   UNIQUE (id, trip_id)
 ) STRICT;
 
+CREATE INDEX unpaid_bookings_by_due_time
+  ON bookings (payment_due_at)
+  WHERE status = 'pending_payment';
+
 CREATE TABLE tickets (
   id              INTEGER PRIMARY KEY,
   booking_id      INTEGER NOT NULL,
