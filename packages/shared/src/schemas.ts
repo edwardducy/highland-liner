@@ -50,3 +50,16 @@ export const TripSeatsResponseSchema = z.object({
   taken_seats: z.array(z.number().int()),
 });
 export type TripSeatsResponse = z.infer<typeof TripSeatsResponseSchema>;
+
+export const StopSchema = z.object({
+  slug: StopSlugSchema,
+  name: z.string(),
+  city: z.string(),
+  province: z.string(),
+});
+export type Stop = z.infer<typeof StopSchema>;
+
+export const StopsResponseSchema = z.object({
+  stops: z.array(StopSchema),
+});
+export type StopsResponse = z.infer<typeof StopsResponseSchema>;
