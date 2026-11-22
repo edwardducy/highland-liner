@@ -3,7 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { TripSearchQuerySchema, type TripSearchResponse } from "@shuttle/shared";
 import { findStopIdBySlug } from "../repositories/stops";
 import { searchTrips } from "../repositories/trips";
-import { getStartAndEndOfDay } from "../time";
+import { getStartAndEndOfDay } from "../utils/time";
 
 const tripRouter = new Hono<{ Bindings: Env }>();
 
