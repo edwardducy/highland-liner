@@ -1,0 +1,61 @@
+import { and, asc, eq, gte, isNull, lt, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+import { alias } from "drizzle-orm/sqlite-core";
+import type { TripSearchResult } from "@shuttle/shared";
+import { bus_classes, buses, fares, route_stops, routes, tickets, trips } from "../db/tables";
+
+type TripSearchFilters = {
+  fromStopId: number;
+  toStopId: number;
+  dayStart: string;
+  dayEnd: string;
+};
+
+export async function searchTrips(
+  database: D1Database,
+  { fromStopId, toStopId, dayStart, dayEnd }: TripSearchFilters,
+): Promise<TripSearchResult[]> {
+  const drizzleDb = drizzle(database);
+  const fromStop = alias(route_stops, "from_stop");
+  const toStop = alias(route_stops, "to_stop");
+  const seatsTaken = drizzleDb.$count(tickets, and(eq(tickets.trip_id, trips.id), isNull(tickets.voided_at)));
+
+  return drizzleDb
+    .select({
+      id: trips.id,
+      route_name: routes.name,
+      bus_class_name: bus_classes.name,
+      plate_number: buses.plate_number,
+      scheduled_departure_at: trips.scheduled_departure_at,
+      scheduled_arrival_at: trips.scheduled_arrival_at,
+      estimated_departure_at: trips.estimated_departure_at,
+      estimated_arrival_at: trips.estimated_arrival_at,
+      remarks: trips.remarks,
+      status: trips.status,
+      price_centavos: fares.price_centavos,
+      seats_left: sql<number>`${buses.seat_count} - ${seatsTaken}`,
+    })
+    .from(trips)
+    .innerJoin(routes, eq(routes.id, trips.route_id))
+    .innerJoin(buses, eq(buses.id, trips.bus_id))
+    .innerJoin(bus_classes, eq(bus_classes.id, buses.bus_class_id))
+    .innerJoin(fromStop, and(eq(fromStop.route_id, trips.route_id), eq(fromStop.stop_id, fromStopId)))
+    .innerJoin(toStop, and(eq(toStop.route_id, trips.route_id), eq(toStop.stop_id, toStopId)))
+    .innerJoin(
+      fares,
+      and(
+        eq(fares.route_id, trips.route_id),
+        eq(fares.bus_class_id, buses.bus_class_id),
+        eq(fares.from_stop_id, fromStop.stop_id),
+        eq(fares.to_stop_id, toStop.stop_id),
+      ),
+    )
+    .where(
+      and(
+        lt(fromStop.stop_sequence, toStop.stop_sequence),
+        gte(trips.scheduled_departure_at, dayStart),
+        lt(trips.scheduled_departure_at, dayEnd),
+      ),
+    )
+    .orderBy(asc(trips.scheduled_departure_at), asc(trips.id));
+}

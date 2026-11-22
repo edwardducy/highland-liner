@@ -1,9 +1,42 @@
 import { z } from "zod";
 
-// Placeholder schema to prove the API ↔ shared wiring works.
-// Real booking schemas come with the schema step.
-export const HealthSchema = z.object({
+export const HealthResponseSchema = z.object({
   status: z.literal("ok"),
   db: z.boolean(),
 });
-export type Health = z.infer<typeof HealthSchema>;
+export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+
+const StopSlugSchema = z.string().regex(/^[a-z0-9-]+$/, "Use lowercase letters, digits and hyphens");
+
+export const TripSearchQuerySchema = z
+  .object({
+    from: StopSlugSchema,
+    to: StopSlugSchema,
+    date: z.iso.date(),
+  })
+  .refine((query) => query.from !== query.to, {
+    message: "Must be different from the origin stop",
+    path: ["to"],
+  });
+export type TripSearchQuery = z.infer<typeof TripSearchQuerySchema>;
+
+export const TripSearchResultSchema = z.object({
+  id: z.number().int(),
+  route_name: z.string(),
+  bus_class_name: z.string(),
+  plate_number: z.string(),
+  scheduled_departure_at: z.string(),
+  scheduled_arrival_at: z.string(),
+  estimated_departure_at: z.string().nullable(),
+  estimated_arrival_at: z.string().nullable(),
+  remarks: z.string().nullable(),
+  status: z.enum(["scheduled", "cancelled"]),
+  price_centavos: z.number().int(),
+  seats_left: z.number().int(),
+});
+export type TripSearchResult = z.infer<typeof TripSearchResultSchema>;
+
+export const TripSearchResponseSchema = z.object({
+  trips: z.array(TripSearchResultSchema),
+});
+export type TripSearchResponse = z.infer<typeof TripSearchResponseSchema>;
