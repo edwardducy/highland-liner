@@ -15,11 +15,11 @@ INSERT INTO bus_classes (id, name) VALUES
   (1, 'Regular Aircon'),
   (2, 'Deluxe');
 
-INSERT INTO buses (id, plate, class_id, seat_count) VALUES
+INSERT INTO buses (id, plate_number, bus_class_id, seat_count) VALUES
   (1, 'ABC 1234', 1, 49),
   (2, 'XYZ 5678', 2, 41);
 
-INSERT INTO fares (route_id, class_id, from_stop_id, to_stop_id, price_centavos) VALUES
+INSERT INTO fares (route_id, bus_class_id, from_stop_id, to_stop_id, price_centavos) VALUES
   (1, 1, 1, 2, 32500), (1, 1, 1, 3, 65000), (1, 1, 2, 3, 33000),
   (1, 2, 1, 2, 40000), (1, 2, 1, 3, 80000), (1, 2, 2, 3, 41000),
   (2, 1, 3, 2, 33000), (2, 1, 3, 1, 65000), (2, 1, 2, 1, 32500),
@@ -34,7 +34,7 @@ INSERT INTO trips (id, route_id, bus_id, scheduled_departure_at, scheduled_arriv
   (4, 1, 2, '2026-12-02T14:00:00Z', '2026-12-02T19:00:00Z', NULL, NULL,
             'Cancelled due to Typhoon Signal No. 2', 'cancelled');
 
-INSERT INTO users (id, name, email, role) VALUES
+INSERT INTO staff (id, name, email, role) VALUES
   (1, 'Maria Admin',     'admin@example.com',      'admin'),
   (2, 'Jun Dispatcher',  'dispatcher@example.com', 'dispatcher');
 
@@ -44,7 +44,7 @@ INSERT INTO bookings (id, reference, trip_id, from_stop_id, to_stop_id,
   (2, 'SHT-P2M8D', 1, 2, 3, 'Pedro Cruz',  '09181234567', 'pedro@example.com', 'pending_payment', '2026-11-30T02:15:00Z'),
   (3, 'SHT-W4N6R', 1, 1, 3, 'Lito Reyes',  '09191234567', 'lito@example.com',  'expired',         '2026-11-22T01:15:00Z');
 
-INSERT INTO tickets (booking_id, trip_id, seat_no, name, passenger_type, price_centavos, voided_at) VALUES
+INSERT INTO tickets (booking_id, trip_id, seat_number, passenger_name, passenger_type, price_centavos, voided_at) VALUES
   (1, 1, 12, 'Ana Santos',   'regular', 65000, NULL),
   (1, 1, 13, 'Rosa Santos',  'senior',  52000, NULL),
   (1, 1, 14, 'Jun Santos',   'student', 52000, NULL),

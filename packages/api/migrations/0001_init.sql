@@ -29,10 +29,10 @@ CREATE TABLE bus_classes (
 ) STRICT;
 
 CREATE TABLE buses (
-  id          INTEGER PRIMARY KEY,
-  plate       TEXT NOT NULL UNIQUE,
-  class_id    INTEGER NOT NULL REFERENCES bus_classes(id),
-  seat_count  INTEGER NOT NULL CHECK (seat_count > 0)
+  id            INTEGER PRIMARY KEY,
+  plate_number  TEXT NOT NULL UNIQUE,
+  bus_class_id  INTEGER NOT NULL REFERENCES bus_classes(id),
+  seat_count    INTEGER NOT NULL CHECK (seat_count > 0)
 ) STRICT;
 
 CREATE TABLE trips (
@@ -54,29 +54,29 @@ CREATE INDEX trips_by_route_and_departure ON trips (route_id, scheduled_departur
 
 CREATE TABLE trip_events (
   trip_id      INTEGER NOT NULL REFERENCES trips(id),
-  event        TEXT NOT NULL CHECK (event IN ('boarding', 'departed', 'arrived')),
+  type         TEXT NOT NULL CHECK (type IN ('boarding', 'departed', 'arrived')),
   occurred_at  TEXT NOT NULL,
-  PRIMARY KEY (trip_id, event)
+  PRIMARY KEY (trip_id, type)
 ) STRICT;
 
 CREATE TABLE fares (
   route_id        INTEGER NOT NULL,
-  class_id        INTEGER NOT NULL REFERENCES bus_classes(id),
+  bus_class_id    INTEGER NOT NULL REFERENCES bus_classes(id),
   from_stop_id    INTEGER NOT NULL,
   to_stop_id      INTEGER NOT NULL,
   price_centavos  INTEGER NOT NULL CHECK (price_centavos >= 0),
-  PRIMARY KEY (route_id, class_id, from_stop_id, to_stop_id),
+  PRIMARY KEY (route_id, bus_class_id, from_stop_id, to_stop_id),
   CHECK (from_stop_id <> to_stop_id),
   FOREIGN KEY (route_id, from_stop_id) REFERENCES route_stops(route_id, stop_id),
   FOREIGN KEY (route_id, to_stop_id)   REFERENCES route_stops(route_id, stop_id)
 ) STRICT;
 
-CREATE TABLE users (
+CREATE TABLE staff (
   id          INTEGER PRIMARY KEY,
   name        TEXT NOT NULL,
   email       TEXT NOT NULL UNIQUE COLLATE NOCASE,
   role        TEXT NOT NULL CHECK (role IN ('admin', 'dispatcher')),
-  active      INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1)),
+  is_active   INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 ) STRICT;
 
@@ -98,18 +98,18 @@ CREATE TABLE bookings (
 ) STRICT;
 
 CREATE TABLE tickets (
-  id                INTEGER PRIMARY KEY,
-  booking_id        INTEGER NOT NULL,
-  trip_id           INTEGER NOT NULL,
-  seat_no           INTEGER NOT NULL CHECK (seat_no > 0),
-  name              TEXT NOT NULL,
-  passenger_type    TEXT NOT NULL DEFAULT 'regular'
-                    CHECK (passenger_type IN ('regular', 'student', 'senior', 'pwd')),
-  price_centavos    INTEGER NOT NULL CHECK (price_centavos >= 0),
-  voided_at         TEXT,
+  id              INTEGER PRIMARY KEY,
+  booking_id      INTEGER NOT NULL,
+  trip_id         INTEGER NOT NULL,
+  seat_number     INTEGER NOT NULL CHECK (seat_number > 0),
+  passenger_name  TEXT NOT NULL,
+  passenger_type  TEXT NOT NULL DEFAULT 'regular'
+                  CHECK (passenger_type IN ('regular', 'student', 'senior', 'pwd')),
+  price_centavos  INTEGER NOT NULL CHECK (price_centavos >= 0),
+  voided_at       TEXT,
   FOREIGN KEY (booking_id, trip_id) REFERENCES bookings(id, trip_id)
 ) STRICT;
 
-CREATE UNIQUE INDEX one_ticket_per_seat
-  ON tickets (trip_id, seat_no)
+CREATE UNIQUE INDEX one_valid_ticket_per_seat
+  ON tickets (trip_id, seat_number)
   WHERE voided_at IS NULL;
