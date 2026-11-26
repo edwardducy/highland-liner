@@ -1,9 +1,11 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { HealthResponse } from "@shuttle/shared";
+import { expireOverdueBookings } from "./repositories/bookings";
 import bookingRouter from "./routers/bookings";
 import stopRouter from "./routers/stops";
 import tripRouter from "./routers/trips";
+import { toDatabaseTimestamp } from "./utils/time";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -28,4 +30,14 @@ app.onError((error, context) => {
   return context.json({ error: "Something went wrong" }, 500);
 });
 
-export default app;
+async function scheduled(controller: ScheduledController, env: Env): Promise<void> {
+  const now = toDatabaseTimestamp(controller.scheduledTime);
+  const expiredCount = await expireOverdueBookings(env.DB, now);
+
+  if (expiredCount > 0) {
+    console.log(`Expired bookings: ${expiredCount}`);
+  }
+}
+
+const worker: ExportedHandler<Env> = { fetch: app.fetch, scheduled };
+export default worker;

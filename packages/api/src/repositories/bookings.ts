@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { bookings, tickets } from "../db/tables";
 
@@ -25,4 +25,21 @@ export async function saveBooking(
     if (message.includes("bookings.reference")) return "reference_taken";
     throw error;
   }
+}
+
+export async function expireOverdueBookings(database: D1Database, now: string): Promise<number> {
+  const drizzleDb = drizzle(database);
+  const isOverdue = and(eq(bookings.status, "pending_payment"), lte(bookings.payment_due_at, now));
+  const overdueBookingIds = drizzleDb.select({ id: bookings.id }).from(bookings).where(isOverdue);
+
+  const results = await drizzleDb.batch([
+    drizzleDb
+      .update(tickets)
+      .set({ voided_at: now })
+      .where(and(inArray(tickets.booking_id, overdueBookingIds), isNull(tickets.voided_at))),
+    drizzleDb.update(bookings).set({ status: "expired" }).where(isOverdue).returning({ id: bookings.id }),
+  ]);
+
+  const expiredBookings = results[1];
+  return expiredBookings.length;
 }
