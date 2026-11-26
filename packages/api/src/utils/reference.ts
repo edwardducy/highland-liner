@@ -3,6 +3,11 @@ const REFERENCE_LENGTH = 5;
 
 export function generateBookingReference(): string {
   const randomValues = crypto.getRandomValues(new Uint8Array(REFERENCE_LENGTH));
-  const code = Array.from(randomValues, (value) => REFERENCE_ALPHABET[value % REFERENCE_ALPHABET.length]).join("");
+  let code = "";
+
+  for (const value of randomValues) {
+    code += REFERENCE_ALPHABET[value % REFERENCE_ALPHABET.length];
+  }
+
   return `SHT-${code}`;
 }

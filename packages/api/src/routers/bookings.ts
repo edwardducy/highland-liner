@@ -18,7 +18,7 @@ const bookingRouter = new Hono<{ Bindings: Env }>();
 bookingRouter.post("/", validate("json", BookingRequestSchema), async (context) => {
   const result = await createBooking(context.env.DB, context.req.valid("json"));
 
-  if ("error" in result) {
+  if (!result.ok) {
     const { status, message } = BOOKING_ERRORS[result.error];
     return context.json({ error: message }, status);
   }

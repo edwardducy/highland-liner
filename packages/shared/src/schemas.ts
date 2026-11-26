@@ -64,9 +64,12 @@ export const StopsResponseSchema = z.object({
 });
 export type StopsResponse = z.infer<typeof StopsResponseSchema>;
 
+const PassengerTypeSchema = z.enum(["regular", "student", "senior", "pwd"]);
+export type PassengerType = z.infer<typeof PassengerTypeSchema>;
+
 const PassengerSchema = z.object({
   passenger_name: z.string().trim().min(1, "Required"),
-  passenger_type: z.enum(["regular", "student", "senior", "pwd"]),
+  passenger_type: PassengerTypeSchema,
   seat_number: z.number().int().positive(),
 });
 
@@ -81,9 +84,13 @@ export const BookingRequestSchema = z
     passengers: z
       .array(PassengerSchema)
       .min(1, "Add at least one passenger")
-      .refine((passengers) => new Set(passengers.map((passenger) => passenger.seat_number)).size === passengers.length, {
-        message: "Each passenger needs a different seat",
-      }),
+      .refine(
+        (passengers) => {
+          const seatNumbers = passengers.map((passenger) => passenger.seat_number);
+          return new Set(seatNumbers).size === seatNumbers.length;
+        },
+        { message: "Each passenger needs a different seat" },
+      ),
   })
   .refine((booking) => booking.from !== booking.to, {
     message: "Must be different from the origin stop",

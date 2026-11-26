@@ -1,4 +1,4 @@
-import type { BookingRequest, BookingResponse } from "@shuttle/shared";
+import type { BookingRequest, BookingResponse, PassengerType } from "@shuttle/shared";
 import { saveBooking } from "../repositories/bookings";
 import { findFarePrice } from "../repositories/fares";
 import { findStopIdBySlug } from "../repositories/stops";
@@ -9,8 +9,6 @@ import { toDatabaseTimestamp } from "../utils/time";
 const PAYMENT_WINDOW_MS = 15 * 60 * 1000;
 const DISCOUNT_PERCENT = 20;
 const MAX_REFERENCE_ATTEMPTS = 3;
-
-type PassengerType = BookingRequest["passengers"][number]["passenger_type"];
 
 export type BookingError =
   | "trip_not_found"
@@ -23,24 +21,24 @@ export type BookingError =
 export async function createBooking(
   database: D1Database,
   request: BookingRequest,
-): Promise<{ booking: BookingResponse } | { error: BookingError }> {
+): Promise<{ ok: true; booking: BookingResponse } | { ok: false; error: BookingError }> {
   const trip = await findTripById(database, request.trip_id);
 
   if (trip === undefined) {
-    return { error: "trip_not_found" };
+    return { ok: false, error: "trip_not_found" };
   }
 
   const fromStopId = await findStopIdBySlug(database, request.from);
   const toStopId = await findStopIdBySlug(database, request.to);
 
   if (fromStopId === undefined || toStopId === undefined) {
-    return { error: "stop_not_found" };
+    return { ok: false, error: "stop_not_found" };
   }
 
   const paymentDueAt = toDatabaseTimestamp(Date.now() + PAYMENT_WINDOW_MS);
 
   if (trip.status === "cancelled" || trip.departed_at !== null || trip.scheduled_departure_at <= paymentDueAt) {
-    return { error: "booking_closed" };
+    return { ok: false, error: "booking_closed" };
   }
 
   const farePrice = await findFarePrice(database, {
@@ -51,11 +49,11 @@ export async function createBooking(
   });
 
   if (farePrice === undefined) {
-    return { error: "route_not_sold" };
+    return { ok: false, error: "route_not_sold" };
   }
 
   if (request.passengers.some((passenger) => passenger.seat_number > trip.seat_count)) {
-    return { error: "seat_not_on_bus" };
+    return { ok: false, error: "seat_not_on_bus" };
   }
 
   const newTickets = request.passengers.map((passenger) => ({
@@ -66,7 +64,11 @@ export async function createBooking(
     price_centavos: getTicketPrice(farePrice, passenger.passenger_type),
   }));
 
-  const totalCentavos = newTickets.reduce((total, ticket) => total + ticket.price_centavos, 0);
+  let totalCentavos = 0;
+
+  for (const ticket of newTickets) {
+    totalCentavos += ticket.price_centavos;
+  }
 
   for (let attempt = 1; attempt <= MAX_REFERENCE_ATTEMPTS; attempt++) {
     const reference = generateBookingReference();
@@ -87,11 +89,12 @@ export async function createBooking(
     );
 
     if (outcome === "seat_taken") {
-      return { error: "seat_taken" };
+      return { ok: false, error: "seat_taken" };
     }
 
     if (outcome === "saved") {
       return {
+        ok: true,
         booking: { reference, status: "pending_payment", payment_due_at: paymentDueAt, total_centavos: totalCentavos },
       };
     }
