@@ -2,7 +2,7 @@ import { and, asc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { TripSearchResult } from "@shuttle/shared";
-import { bus_classes, buses, fares, route_stops, routes, tickets, trips } from "../db/tables";
+import { bus_classes, buses, fares, route_stops, routes, tickets, trip_events, trips } from "../db/tables";
 
 type TripSearchFilters = {
   fromStopId: number;
@@ -69,4 +69,21 @@ export async function findSeatCountByTripId(database: D1Database, tripId: number
     .get();
 
   return bus?.seat_count;
+}
+
+export async function findTripById(database: D1Database, tripId: number) {
+  return drizzle(database)
+    .select({
+      route_id: trips.route_id,
+      bus_class_id: buses.bus_class_id,
+      seat_count: buses.seat_count,
+      status: trips.status,
+      scheduled_departure_at: trips.scheduled_departure_at,
+      departed_at: trip_events.occurred_at,
+    })
+    .from(trips)
+    .innerJoin(buses, eq(buses.id, trips.bus_id))
+    .leftJoin(trip_events, and(eq(trip_events.trip_id, trips.id), eq(trip_events.type, "departed")))
+    .where(eq(trips.id, tripId))
+    .get();
 }

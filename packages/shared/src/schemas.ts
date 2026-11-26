@@ -63,3 +63,38 @@ export const StopsResponseSchema = z.object({
   stops: z.array(StopSchema),
 });
 export type StopsResponse = z.infer<typeof StopsResponseSchema>;
+
+const PassengerSchema = z.object({
+  passenger_name: z.string().trim().min(1, "Required"),
+  passenger_type: z.enum(["regular", "student", "senior", "pwd"]),
+  seat_number: z.number().int().positive(),
+});
+
+export const BookingRequestSchema = z
+  .object({
+    trip_id: z.number().int().positive(),
+    from: StopSlugSchema,
+    to: StopSlugSchema,
+    contact_name: z.string().trim().min(1, "Required"),
+    contact_mobile: z.string().regex(/^09[0-9]{9}$/, "Use the format 09171234567"),
+    contact_email: z.email(),
+    passengers: z
+      .array(PassengerSchema)
+      .min(1, "Add at least one passenger")
+      .refine((passengers) => new Set(passengers.map((passenger) => passenger.seat_number)).size === passengers.length, {
+        message: "Each passenger needs a different seat",
+      }),
+  })
+  .refine((booking) => booking.from !== booking.to, {
+    message: "Must be different from the origin stop",
+    path: ["to"],
+  });
+export type BookingRequest = z.infer<typeof BookingRequestSchema>;
+
+export const BookingResponseSchema = z.object({
+  reference: z.string(),
+  status: z.literal("pending_payment"),
+  payment_due_at: z.string(),
+  total_centavos: z.number().int(),
+});
+export type BookingResponse = z.infer<typeof BookingResponseSchema>;
