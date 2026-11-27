@@ -1,9 +1,9 @@
 import { and, asc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
-import type { TripSearchResult } from "@shuttle/shared";
+import type { TripSearchResult, TripStatus } from "@shuttle/shared";
 import { bus_classes, buses, fares, route_stops, routes, tickets, trip_events, trips } from "../db/tables";
-import { addMinutes, addMinutesOrNull } from "../db/time";
+import { addMinutesSql, addMinutesSqlOrNull } from "../db/time";
 
 type TripSearchFilters = {
   fromStopId: number;
@@ -18,7 +18,7 @@ type TripForBooking = {
   route_id: number;
   bus_class_id: number;
   seat_count: number;
-  status: "scheduled" | "cancelled";
+  status: TripStatus;
   scheduled_departure_at: string;
   departed_at: string | null;
 };
@@ -31,7 +31,9 @@ export async function searchTrips(
   const fromStop = alias(route_stops, "from_stop");
   const toStop = alias(route_stops, "to_stop");
   const seatsTaken = drizzleDb.$count(tickets, and(eq(tickets.trip_id, trips.id), isNull(tickets.voided_at)));
-  const departureAt = addMinutes(trips.scheduled_departure_at, fromStop.minutes_from_start);
+  const scheduledStart = trips.scheduled_departure_at;
+  const estimatedStart = trips.estimated_departure_at;
+  const departureAt = addMinutesSql(scheduledStart, fromStop.minutes_from_start);
 
   return drizzleDb
     .select({
@@ -40,9 +42,9 @@ export async function searchTrips(
       bus_class_name: bus_classes.name,
       plate_number: buses.plate_number,
       scheduled_departure_at: departureAt,
-      scheduled_arrival_at: addMinutes(trips.scheduled_departure_at, toStop.minutes_from_start),
-      estimated_departure_at: addMinutesOrNull(trips.estimated_departure_at, fromStop.minutes_from_start),
-      estimated_arrival_at: addMinutesOrNull(trips.estimated_departure_at, toStop.minutes_from_start),
+      scheduled_arrival_at: addMinutesSql(scheduledStart, toStop.minutes_from_start),
+      estimated_departure_at: addMinutesSqlOrNull(estimatedStart, fromStop.minutes_from_start),
+      estimated_arrival_at: addMinutesSqlOrNull(estimatedStart, toStop.minutes_from_start),
       remarks: trips.remarks,
       status: trips.status,
       price_centavos: fares.price_centavos,

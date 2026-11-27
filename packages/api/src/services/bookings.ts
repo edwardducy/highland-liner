@@ -1,8 +1,9 @@
-import type { BookingPaymentResponse, BookingRequest, BookingResponse, PassengerType } from "@shuttle/shared";
+import type { BookingPaymentResponse, CreateBookingRequest, CreateBookingResponse, PassengerType } from "@shuttle/shared";
 import { confirmBooking, findBookingByReferenceAndEmail, saveBooking, type BookingLookup } from "../repositories/bookings";
 import { findFarePrice } from "../repositories/fares";
 import { findStopIdBySlug } from "../repositories/stops";
 import { findTripById } from "../repositories/trips";
+import { sumTicketPrices } from "../utils/prices";
 import { generateBookingReference } from "../utils/reference";
 import { toDatabaseTimestamp } from "../utils/time";
 
@@ -18,9 +19,9 @@ export type BookingError =
   | "seat_not_on_bus"
   | "seat_taken";
 
-type CreateBookingResult = { ok: true; booking: BookingResponse } | { ok: false; error: BookingError };
+type CreateBookingResult = { ok: true; booking: CreateBookingResponse } | { ok: false; error: BookingError };
 
-export async function createBooking(database: D1Database, request: BookingRequest): Promise<CreateBookingResult> {
+export async function createBooking(database: D1Database, request: CreateBookingRequest): Promise<CreateBookingResult> {
   const trip = await findTripById(database, request.trip_id);
 
   if (trip === undefined) {
@@ -36,7 +37,10 @@ export async function createBooking(database: D1Database, request: BookingReques
 
   const paymentDueAt = toDatabaseTimestamp(Date.now() + PAYMENT_WINDOW_MS);
 
-  if (trip.status === "cancelled" || trip.departed_at !== null || trip.scheduled_departure_at <= paymentDueAt) {
+  const isBookingOpen =
+    trip.status === "scheduled" && trip.departed_at === null && trip.scheduled_departure_at > paymentDueAt;
+
+  if (!isBookingOpen) {
     return { ok: false, error: "booking_closed" };
   }
 
@@ -63,11 +67,7 @@ export async function createBooking(database: D1Database, request: BookingReques
     price_centavos: getTicketPrice(farePrice, passenger.passenger_type),
   }));
 
-  let totalCentavos = 0;
-
-  for (const ticket of newTickets) {
-    totalCentavos += ticket.price_centavos;
-  }
+  const totalCentavos = sumTicketPrices(newTickets);
 
   for (let attempt = 1; attempt <= MAX_REFERENCE_ATTEMPTS; attempt++) {
     const reference = generateBookingReference();

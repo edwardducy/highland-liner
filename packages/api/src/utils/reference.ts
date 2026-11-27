@@ -1,13 +1,12 @@
-const REFERENCE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-const REFERENCE_LENGTH = 5;
+import { BOOKING_REFERENCE_ALPHABET, BOOKING_REFERENCE_LENGTH, BOOKING_REFERENCE_PREFIX } from "@shuttle/shared";
 
 export function generateBookingReference(): string {
-  const randomValues = crypto.getRandomValues(new Uint8Array(REFERENCE_LENGTH));
+  const randomValues = crypto.getRandomValues(new Uint8Array(BOOKING_REFERENCE_LENGTH));
   let code = "";
 
   for (const value of randomValues) {
-    code += REFERENCE_ALPHABET[value % REFERENCE_ALPHABET.length];
+    code += BOOKING_REFERENCE_ALPHABET[value % BOOKING_REFERENCE_ALPHABET.length];
   }
 
-  return `SHT-${code}`;
+  return `${BOOKING_REFERENCE_PREFIX}${code}`;
 }

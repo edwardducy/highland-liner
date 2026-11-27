@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+export const TRIP_STATUSES = ["scheduled", "cancelled"] as const;
+export const BOOKING_STATUSES = ["pending_payment", "confirmed", "expired", "cancelled"] as const;
+export const PASSENGER_TYPES = ["regular", "student", "senior", "pwd"] as const;
+
+export const BOOKING_REFERENCE_PREFIX = "SHT-";
+export const BOOKING_REFERENCE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+export const BOOKING_REFERENCE_LENGTH = 5;
+
+const BOOKING_REFERENCE_PATTERN = new RegExp(
+  `^${BOOKING_REFERENCE_PREFIX}[${BOOKING_REFERENCE_ALPHABET}]{${BOOKING_REFERENCE_LENGTH}}$`,
+);
+
+const TripStatusSchema = z.enum(TRIP_STATUSES);
+export type TripStatus = z.infer<typeof TripStatusSchema>;
+
 export const HealthResponseSchema = z.object({
   status: z.literal("ok"),
   db: z.boolean(),
@@ -30,7 +45,7 @@ export const TripSearchResultSchema = z.object({
   estimated_departure_at: z.string().nullable(),
   estimated_arrival_at: z.string().nullable(),
   remarks: z.string().nullable(),
-  status: z.enum(["scheduled", "cancelled"]),
+  status: TripStatusSchema,
   price_centavos: z.number().int(),
   seats_left: z.number().int(),
 });
@@ -64,7 +79,7 @@ export const StopsResponseSchema = z.object({
 });
 export type StopsResponse = z.infer<typeof StopsResponseSchema>;
 
-const PassengerTypeSchema = z.enum(["regular", "student", "senior", "pwd"]);
+const PassengerTypeSchema = z.enum(PASSENGER_TYPES);
 export type PassengerType = z.infer<typeof PassengerTypeSchema>;
 
 const PassengerSchema = z.object({
@@ -73,7 +88,7 @@ const PassengerSchema = z.object({
   seat_number: z.number().int().positive(),
 });
 
-export const BookingRequestSchema = z
+export const CreateBookingRequestSchema = z
   .object({
     trip_id: z.number().int().positive(),
     from: StopSlugSchema,
@@ -96,22 +111,22 @@ export const BookingRequestSchema = z
     message: "Must be different from the origin stop",
     path: ["to"],
   });
-export type BookingRequest = z.infer<typeof BookingRequestSchema>;
+export type CreateBookingRequest = z.infer<typeof CreateBookingRequestSchema>;
 
-export const BookingResponseSchema = z.object({
+export const CreateBookingResponseSchema = z.object({
   reference: z.string(),
   status: z.literal("pending_payment"),
   payment_due_at: z.string(),
   total_centavos: z.number().int(),
 });
-export type BookingResponse = z.infer<typeof BookingResponseSchema>;
+export type CreateBookingResponse = z.infer<typeof CreateBookingResponseSchema>;
 
 export const BookingReferenceParamsSchema = z.object({
   reference: z
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^SHT-[0-9A-HJKMNP-TV-Z]{5}$/, "Use the format SHT-XXXXX"),
+    .regex(BOOKING_REFERENCE_PATTERN, `Use the format ${BOOKING_REFERENCE_PREFIX}XXXXX`),
 });
 
 export const BookingContactSchema = z.object({
@@ -120,7 +135,7 @@ export const BookingContactSchema = z.object({
 
 export const BookingLookupResponseSchema = z.object({
   reference: z.string(),
-  status: z.enum(["pending_payment", "confirmed", "expired", "cancelled"]),
+  status: z.enum(BOOKING_STATUSES),
   payment_due_at: z.string(),
   total_centavos: z.number().int(),
   from_stop_name: z.string(),
@@ -130,7 +145,7 @@ export const BookingLookupResponseSchema = z.object({
     route_name: z.string(),
     bus_class_name: z.string(),
     plate_number: z.string(),
-    status: z.enum(["scheduled", "cancelled"]),
+    status: TripStatusSchema,
     remarks: z.string().nullable(),
     scheduled_departure_at: z.string(),
     scheduled_arrival_at: z.string(),

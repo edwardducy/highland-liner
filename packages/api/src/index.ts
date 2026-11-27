@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import type { HealthResponse } from "@shuttle/shared";
 import { expireOverdueBookings } from "./repositories/bookings";
+import { checkDatabase } from "./repositories/health";
 import bookingRouter from "./routers/bookings";
 import stopRouter from "./routers/stops";
 import tripRouter from "./routers/trips";
@@ -11,8 +12,8 @@ import { toDatabaseTimestamp } from "./utils/time";
 const app = new Hono<{ Bindings: Env }>();
 
 app.get("/health", async (context) => {
-  const result = await context.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
-  const responseBody: HealthResponse = { status: "ok", db: result?.ok === 1 };
+  const isDatabaseReachable = await checkDatabase(context.env.DB);
+  const responseBody: HealthResponse = { status: "ok", db: isDatabaseReachable };
   return context.json(responseBody);
 });
 

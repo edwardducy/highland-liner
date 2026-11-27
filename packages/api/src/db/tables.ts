@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { BOOKING_STATUSES, PASSENGER_TYPES, TRIP_STATUSES } from "@shuttle/shared";
 
 const currentTimestamp = sql`(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`;
 
@@ -55,7 +56,7 @@ export const trips = sqliteTable("trips", {
   estimated_departure_at: text(),
   estimated_arrival_at: text(),
   remarks: text(),
-  status: text({ enum: ["scheduled", "cancelled"] }).notNull().default("scheduled"),
+  status: text({ enum: TRIP_STATUSES }).notNull().default("scheduled"),
 });
 
 export const trip_events = sqliteTable("trip_events", {
@@ -90,7 +91,7 @@ export const bookings = sqliteTable("bookings", {
   contact_name: text().notNull(),
   contact_mobile: text().notNull(),
   contact_email: text().notNull(),
-  status: text({ enum: ["pending_payment", "confirmed", "expired", "cancelled"] }).notNull().default("pending_payment"),
+  status: text({ enum: BOOKING_STATUSES }).notNull().default("pending_payment"),
   payment_due_at: text().notNull(),
   paid_at: text(),
   created_at: text().notNull().default(currentTimestamp),
@@ -102,7 +103,7 @@ export const tickets = sqliteTable("tickets", {
   trip_id: integer().notNull(),
   seat_number: integer().notNull(),
   passenger_name: text().notNull(),
-  passenger_type: text({ enum: ["regular", "student", "senior", "pwd"] }).notNull().default("regular"),
+  passenger_type: text({ enum: PASSENGER_TYPES }).notNull().default("regular"),
   price_centavos: integer().notNull(),
   voided_at: text(),
 });

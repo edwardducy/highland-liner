@@ -3,7 +3,8 @@ import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { BookingLookupResponse } from "@shuttle/shared";
 import { bookings, bus_classes, buses, route_stops, routes, stops, tickets, trips } from "../db/tables";
-import { addMinutes, addMinutesOrNull } from "../db/time";
+import { addMinutesSql, addMinutesSqlOrNull } from "../db/time";
+import { sumTicketPrices } from "../utils/prices";
 
 type NewBooking = typeof bookings.$inferInsert;
 type NewTicket = Omit<typeof tickets.$inferInsert, "booking_id">;
@@ -29,8 +30,15 @@ export async function saveBooking(
     return "saved";
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message.includes("tickets.trip_id, tickets.seat_number")) return "seat_taken";
-    if (message.includes("bookings.reference")) return "reference_taken";
+
+    if (message.includes("tickets.trip_id, tickets.seat_number")) {
+      return "seat_taken";
+    }
+
+    if (message.includes("bookings.reference")) {
+      return "reference_taken";
+    }
+
     throw error;
   }
 }
@@ -61,6 +69,8 @@ export async function findBookingByReferenceAndEmail(
   const toStop = alias(stops, "to_stop");
   const fromRouteStop = alias(route_stops, "from_route_stop");
   const toRouteStop = alias(route_stops, "to_route_stop");
+  const scheduledStart = trips.scheduled_departure_at;
+  const estimatedStart = trips.estimated_departure_at;
 
   const booking = await drizzleDb
     .select({
@@ -76,10 +86,10 @@ export async function findBookingByReferenceAndEmail(
         plate_number: buses.plate_number,
         status: trips.status,
         remarks: trips.remarks,
-        scheduled_departure_at: addMinutes(trips.scheduled_departure_at, fromRouteStop.minutes_from_start),
-        scheduled_arrival_at: addMinutes(trips.scheduled_departure_at, toRouteStop.minutes_from_start),
-        estimated_departure_at: addMinutesOrNull(trips.estimated_departure_at, fromRouteStop.minutes_from_start),
-        estimated_arrival_at: addMinutesOrNull(trips.estimated_departure_at, toRouteStop.minutes_from_start),
+        scheduled_departure_at: addMinutesSql(scheduledStart, fromRouteStop.minutes_from_start),
+        scheduled_arrival_at: addMinutesSql(scheduledStart, toRouteStop.minutes_from_start),
+        estimated_departure_at: addMinutesSqlOrNull(estimatedStart, fromRouteStop.minutes_from_start),
+        estimated_arrival_at: addMinutesSqlOrNull(estimatedStart, toRouteStop.minutes_from_start),
       },
     })
     .from(bookings)
@@ -113,13 +123,7 @@ export async function findBookingByReferenceAndEmail(
     .where(eq(bookings.reference, lookup.reference))
     .orderBy(asc(tickets.seat_number));
 
-  let totalCentavos = 0;
-
-  for (const ticket of bookingTickets) {
-    totalCentavos += ticket.price_centavos;
-  }
-
-  return { ...booking, total_centavos: totalCentavos, tickets: bookingTickets };
+  return { ...booking, total_centavos: sumTicketPrices(bookingTickets), tickets: bookingTickets };
 }
 
 export async function confirmBooking(database: D1Database, lookup: BookingLookup, now: string): Promise<boolean> {

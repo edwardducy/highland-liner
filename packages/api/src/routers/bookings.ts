@@ -3,17 +3,19 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import {
   BookingContactSchema,
   BookingReferenceParamsSchema,
-  BookingRequestSchema,
+  CreateBookingRequestSchema,
   type BookingLookupResponse,
   type BookingPaymentResponse,
-  type BookingResponse,
+  type CreateBookingResponse,
 } from "@shuttle/shared";
 import { rateLimit } from "../middleware/rate-limit";
 import { validate } from "../middleware/validate";
 import { findBookingByReferenceAndEmail } from "../repositories/bookings";
 import { createBooking, payBooking, type BookingError, type PaymentError } from "../services/bookings";
 
-const BOOKING_ERRORS: Record<BookingError, { status: ContentfulStatusCode; message: string }> = {
+type ErrorResponse = { status: ContentfulStatusCode; message: string };
+
+const BOOKING_ERRORS: Record<BookingError, ErrorResponse> = {
   trip_not_found: { status: 404, message: "Trip not found" },
   stop_not_found: { status: 404, message: "Stop not found" },
   booking_closed: { status: 409, message: "Booking is closed for this trip" },
@@ -22,7 +24,7 @@ const BOOKING_ERRORS: Record<BookingError, { status: ContentfulStatusCode; messa
   seat_taken: { status: 409, message: "Seat is already taken" },
 };
 
-const PAYMENT_ERRORS: Record<PaymentError, { status: ContentfulStatusCode; message: string }> = {
+const PAYMENT_ERRORS: Record<PaymentError, ErrorResponse> = {
   booking_not_found: { status: 404, message: "Booking not found" },
   already_paid: { status: 409, message: "Booking is already paid" },
   booking_cancelled: { status: 409, message: "Booking is cancelled" },
@@ -31,7 +33,7 @@ const PAYMENT_ERRORS: Record<PaymentError, { status: ContentfulStatusCode; messa
 
 const bookingRouter = new Hono<{ Bindings: Env }>();
 
-bookingRouter.post("/", rateLimit("booking"), validate("json", BookingRequestSchema), async (context) => {
+bookingRouter.post("/", rateLimit("booking"), validate("json", CreateBookingRequestSchema), async (context) => {
   const result = await createBooking(context.env.DB, context.req.valid("json"));
 
   if (!result.ok) {
@@ -39,7 +41,7 @@ bookingRouter.post("/", rateLimit("booking"), validate("json", BookingRequestSch
     return context.json({ error: message }, status);
   }
 
-  const responseBody: BookingResponse = result.booking;
+  const responseBody: CreateBookingResponse = result.booking;
   return context.json(responseBody, 201);
 });
 

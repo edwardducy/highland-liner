@@ -1,9 +1,9 @@
 import { sql, type SQL, type SQLWrapper } from "drizzle-orm";
 
-export function addMinutes(timestamp: SQLWrapper, minutes: SQLWrapper): SQL<string> {
+export function addMinutesSql(timestamp: SQLWrapper, minutes: SQLWrapper): SQL<string> {
   return sql<string>`strftime('%Y-%m-%dT%H:%M:%SZ', ${timestamp}, ${minutes} || ' minutes')`;
 }
 
-export function addMinutesOrNull(timestamp: SQLWrapper, minutes: SQLWrapper): SQL<string | null> {
+export function addMinutesSqlOrNull(timestamp: SQLWrapper, minutes: SQLWrapper): SQL<string | null> {
   return sql<string | null>`strftime('%Y-%m-%dT%H:%M:%SZ', ${timestamp}, ${minutes} || ' minutes')`;
 }
