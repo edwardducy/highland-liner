@@ -3,7 +3,6 @@
   "name": "shuttle-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-21",
-  "compatibility_flags": ["nodejs_compat"],
 
   "d1_databases": [
     {

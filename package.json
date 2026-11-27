@@ -3,7 +3,6 @@
   "private": true,
   "scripts": {
     "dev:api": "pnpm --filter @shuttle/api dev",
-    "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"
   }
 }
