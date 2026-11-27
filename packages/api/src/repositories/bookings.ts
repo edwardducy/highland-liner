@@ -117,7 +117,7 @@ export async function findBookingByReferenceAndEmail(
 export async function confirmBooking(database: D1Database, lookup: BookingLookup, now: string): Promise<boolean> {
   const confirmedBookings = await drizzle(database)
     .update(bookings)
-    .set({ status: "confirmed" })
+    .set({ status: "confirmed", paid_at: now })
     .where(and(matchesReferenceAndEmail(lookup), eq(bookings.status, "pending_payment"), gt(bookings.payment_due_at, now)))
     .returning({ id: bookings.id });
 

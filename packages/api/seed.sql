@@ -7,9 +7,9 @@ INSERT INTO routes (id, name) VALUES
   (1, 'Cubao – Baguio'),
   (2, 'Baguio – Cubao');
 
-INSERT INTO route_stops (route_id, stop_sequence, stop_id) VALUES
-  (1, 0, 1), (1, 1, 2), (1, 2, 3),
-  (2, 0, 3), (2, 1, 2), (2, 2, 1);
+INSERT INTO route_stops (route_id, stop_sequence, stop_id, minutes_from_start) VALUES
+  (1, 0, 1, 0), (1, 1, 2, 120), (1, 2, 3, 300),
+  (2, 0, 3, 0), (2, 1, 2, 180), (2, 2, 1, 300);
 
 INSERT INTO bus_classes (id, name) VALUES
   (1, 'Regular Aircon'),
@@ -25,28 +25,56 @@ INSERT INTO fares (route_id, bus_class_id, from_stop_id, to_stop_id, price_centa
   (2, 1, 3, 2, 33000), (2, 1, 3, 1, 65000), (2, 1, 2, 1, 32500),
   (2, 2, 3, 2, 41000), (2, 2, 3, 1, 80000), (2, 2, 2, 1, 40000);
 
-INSERT INTO trips (id, route_id, bus_id, scheduled_departure_at, scheduled_arrival_at,
-                   estimated_departure_at, estimated_arrival_at, remarks, status) VALUES
-  (1, 1, 1, '2026-12-01T14:00:00Z', '2026-12-01T19:00:00Z', NULL, NULL, NULL, 'scheduled'),
-  (2, 1, 2, '2026-12-01T15:00:00Z', '2026-12-01T20:00:00Z',
-            '2026-12-01T16:30:00Z', '2026-12-01T21:30:00Z', 'Traffic along NLEX', 'scheduled'),
-  (3, 2, 1, '2026-12-02T02:00:00Z', '2026-12-02T07:00:00Z', NULL, NULL, NULL, 'scheduled'),
-  (4, 1, 2, '2026-12-02T14:00:00Z', '2026-12-02T19:00:00Z', NULL, NULL,
-            'Cancelled due to Typhoon Signal No. 2', 'cancelled');
+INSERT INTO trip_schedules (id, route_id, bus_id, departure_time) VALUES
+  (1, 1, 1, '22:00'),
+  (2, 1, 2, '23:00'),
+  (3, 2, 1, '10:00'),
+  (4, 2, 2, '11:00');
+
+WITH seed_trips (id, trip_schedule_id, days_from_today) AS (
+  VALUES (1, 1, 1), (2, 2, 1), (3, 3, 2), (4, 2, 2), (5, 1, -1)
+)
+INSERT INTO trips (id, trip_schedule_id, route_id, bus_id, scheduled_departure_at, scheduled_arrival_at)
+SELECT
+  seed_trips.id,
+  trip_schedules.id,
+  trip_schedules.route_id,
+  trip_schedules.bus_id,
+  strftime('%Y-%m-%dT%H:%M:%SZ', date('now', '+8 hours', seed_trips.days_from_today || ' days') || ' ' || trip_schedules.departure_time, '-8 hours'),
+  strftime('%Y-%m-%dT%H:%M:%SZ', date('now', '+8 hours', seed_trips.days_from_today || ' days') || ' ' || trip_schedules.departure_time, '-8 hours',
+           (SELECT max(minutes_from_start) FROM route_stops WHERE route_stops.route_id = trip_schedules.route_id) || ' minutes')
+FROM seed_trips
+JOIN trip_schedules ON trip_schedules.id = seed_trips.trip_schedule_id;
+
+UPDATE trips
+SET estimated_departure_at = strftime('%Y-%m-%dT%H:%M:%SZ', scheduled_departure_at, '+90 minutes'),
+    estimated_arrival_at   = strftime('%Y-%m-%dT%H:%M:%SZ', scheduled_arrival_at, '+90 minutes'),
+    remarks = 'Traffic along NLEX'
+WHERE id = 2;
+
+UPDATE trips SET status = 'cancelled', remarks = 'Cancelled due to Typhoon Signal No. 2' WHERE id = 4;
+
+INSERT INTO trip_events (trip_id, type, occurred_at)
+SELECT 5, 'departed', scheduled_departure_at FROM trips WHERE id = 5
+UNION ALL
+SELECT 5, 'arrived', scheduled_arrival_at FROM trips WHERE id = 5;
 
 INSERT INTO staff (id, name, email, role) VALUES
-  (1, 'Maria Admin',     'admin@example.com',      'admin'),
-  (2, 'Jun Dispatcher',  'dispatcher@example.com', 'dispatcher');
+  (1, 'Maria Admin', 'admin@example.com', 'admin'),
+  (2, 'Jun Agent',   'agent@example.com', 'agent');
 
 INSERT INTO bookings (id, reference, trip_id, from_stop_id, to_stop_id,
-                      contact_name, contact_mobile, contact_email, status, payment_due_at) VALUES
-  (1, 'SHT-7K3QX', 1, 1, 3, 'Ana Santos',  '09171234567', 'ana@example.com',   'confirmed',       '2026-11-22T02:15:00Z'),
-  (2, 'SHT-P2M8D', 1, 2, 3, 'Pedro Cruz',  '09181234567', 'pedro@example.com', 'pending_payment', '2026-11-30T02:15:00Z'),
-  (3, 'SHT-W4N6R', 1, 1, 3, 'Lito Reyes',  '09191234567', 'lito@example.com',  'expired',         '2026-11-22T01:15:00Z');
+                      contact_name, contact_mobile, contact_email, status, payment_due_at, paid_at) VALUES
+  (1, 'SHT-7K3QX', 1, 1, 3, 'Ana Santos', '09171234567', 'ana@example.com',   'confirmed',
+      strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day', '+15 minutes'), strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day', '+5 minutes')),
+  (2, 'SHT-P2M8D', 1, 2, 3, 'Pedro Cruz', '09181234567', 'pedro@example.com', 'pending_payment',
+      strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '+15 minutes'), NULL),
+  (3, 'SHT-W4N6R', 1, 1, 3, 'Lito Reyes', '09191234567', 'lito@example.com',  'expired',
+      strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-2 hours'), NULL);
 
 INSERT INTO tickets (booking_id, trip_id, seat_number, passenger_name, passenger_type, price_centavos, voided_at) VALUES
-  (1, 1, 12, 'Ana Santos',   'regular', 65000, NULL),
-  (1, 1, 13, 'Rosa Santos',  'senior',  52000, NULL),
-  (1, 1, 14, 'Jun Santos',   'student', 52000, NULL),
-  (2, 1, 30, 'Pedro Cruz',   'regular', 33000, NULL),
-  (3, 1, 20, 'Lito Reyes',   'regular', 65000, '2026-11-22T01:15:00Z');
+  (1, 1, 12, 'Ana Santos',  'regular', 65000, NULL),
+  (1, 1, 13, 'Rosa Santos', 'senior',  52000, NULL),
+  (1, 1, 14, 'Jun Santos',  'student', 52000, NULL),
+  (2, 1, 30, 'Pedro Cruz',  'regular', 33000, NULL),
+  (3, 1, 20, 'Lito Reyes',  'regular', 65000, strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-2 hours'));

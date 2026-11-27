@@ -16,9 +16,10 @@ CREATE TABLE routes (
 ) STRICT;
 
 CREATE TABLE route_stops (
-  route_id       INTEGER NOT NULL REFERENCES routes(id),
-  stop_sequence  INTEGER NOT NULL CHECK (stop_sequence >= 0),
-  stop_id        INTEGER NOT NULL REFERENCES stops(id),
+  route_id            INTEGER NOT NULL REFERENCES routes(id),
+  stop_sequence       INTEGER NOT NULL CHECK (stop_sequence >= 0),
+  stop_id             INTEGER NOT NULL REFERENCES stops(id),
+  minutes_from_start  INTEGER NOT NULL CHECK (minutes_from_start >= 0),
   PRIMARY KEY (route_id, stop_sequence),
   UNIQUE (route_id, stop_id)
 ) STRICT;
@@ -35,8 +36,17 @@ CREATE TABLE buses (
   seat_count    INTEGER NOT NULL CHECK (seat_count > 0)
 ) STRICT;
 
+CREATE TABLE trip_schedules (
+  id              INTEGER PRIMARY KEY,
+  route_id        INTEGER NOT NULL REFERENCES routes(id),
+  bus_id          INTEGER NOT NULL REFERENCES buses(id),
+  departure_time  TEXT NOT NULL CHECK (departure_time GLOB '[0-2][0-9]:[0-5][0-9]' AND departure_time <= '23:59'),
+  is_active       INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
+) STRICT;
+
 CREATE TABLE trips (
   id                      INTEGER PRIMARY KEY,
+  trip_schedule_id        INTEGER REFERENCES trip_schedules(id),
   route_id                INTEGER NOT NULL REFERENCES routes(id),
   bus_id                  INTEGER NOT NULL REFERENCES buses(id),
   scheduled_departure_at  TEXT NOT NULL,
@@ -47,7 +57,8 @@ CREATE TABLE trips (
   status                  TEXT NOT NULL DEFAULT 'scheduled'
                           CHECK (status IN ('scheduled', 'cancelled')),
   CHECK (scheduled_arrival_at > scheduled_departure_at),
-  CHECK (estimated_arrival_at > estimated_departure_at)
+  CHECK (estimated_arrival_at > estimated_departure_at),
+  UNIQUE (trip_schedule_id, scheduled_departure_at)
 ) STRICT;
 
 CREATE INDEX trips_by_route_and_departure ON trips (route_id, scheduled_departure_at);
@@ -75,7 +86,7 @@ CREATE TABLE staff (
   id          INTEGER PRIMARY KEY,
   name        TEXT NOT NULL,
   email       TEXT NOT NULL UNIQUE COLLATE NOCASE,
-  role        TEXT NOT NULL CHECK (role IN ('admin', 'dispatcher')),
+  role        TEXT NOT NULL CHECK (role IN ('admin', 'agent')),
   is_active   INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 ) STRICT;
@@ -92,8 +103,10 @@ CREATE TABLE bookings (
   status            TEXT NOT NULL DEFAULT 'pending_payment'
                     CHECK (status IN ('pending_payment', 'confirmed', 'expired', 'cancelled')),
   payment_due_at    TEXT NOT NULL,
+  paid_at           TEXT,
   created_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   CHECK (from_stop_id <> to_stop_id),
+  CHECK (status <> 'confirmed' OR paid_at IS NOT NULL),
   UNIQUE (id, trip_id)
 ) STRICT;
 

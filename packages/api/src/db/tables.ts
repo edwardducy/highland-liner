@@ -22,6 +22,7 @@ export const route_stops = sqliteTable("route_stops", {
   route_id: integer().notNull(),
   stop_sequence: integer().notNull(),
   stop_id: integer().notNull(),
+  minutes_from_start: integer().notNull(),
 });
 
 export const bus_classes = sqliteTable("bus_classes", {
@@ -36,8 +37,17 @@ export const buses = sqliteTable("buses", {
   seat_count: integer().notNull(),
 });
 
+export const trip_schedules = sqliteTable("trip_schedules", {
+  id: integer().primaryKey(),
+  route_id: integer().notNull(),
+  bus_id: integer().notNull(),
+  departure_time: text().notNull(),
+  is_active: integer().notNull().default(1),
+});
+
 export const trips = sqliteTable("trips", {
   id: integer().primaryKey(),
+  trip_schedule_id: integer(),
   route_id: integer().notNull(),
   bus_id: integer().notNull(),
   scheduled_departure_at: text().notNull(),
@@ -66,7 +76,7 @@ export const staff = sqliteTable("staff", {
   id: integer().primaryKey(),
   name: text().notNull(),
   email: text().notNull(),
-  role: text({ enum: ["admin", "dispatcher"] }).notNull(),
+  role: text({ enum: ["admin", "agent"] }).notNull(),
   is_active: integer().notNull().default(1),
   created_at: text().notNull().default(currentTimestamp),
 });
@@ -82,6 +92,7 @@ export const bookings = sqliteTable("bookings", {
   contact_email: text().notNull(),
   status: text({ enum: ["pending_payment", "confirmed", "expired", "cancelled"] }).notNull().default("pending_payment"),
   payment_due_at: text().notNull(),
+  paid_at: text(),
   created_at: text().notNull().default(currentTimestamp),
 });
 
