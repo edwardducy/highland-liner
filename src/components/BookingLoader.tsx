@@ -5,11 +5,11 @@ import {
   type BookingLookupResponse,
   BookingReferenceParamsSchema,
 } from "#shared/schemas";
-import { BookingNotFoundError, useBooking } from "../queries/bookings";
-import { Button } from "./Button";
-import { Card } from "./Card";
-import { Field, inputClassName } from "./Field";
-import { PageMessage } from "./PageMessage";
+import { Field, inputClassName } from "@/components/Field";
+import { PageMessage } from "@/components/PageMessage";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookingNotFoundError, useBooking } from "@/queries/bookings";
 
 export type BookingPageState = { contactEmail: string };
 
@@ -85,7 +85,7 @@ function LoadedBooking({ reference, contactEmail, onChangeEmail, children }: Loa
     return (
       <div className="mx-auto flex max-w-2xl flex-col items-start gap-3 px-4 py-8">
         <p className="text-slate-700">{booking.error.message}</p>
-        <Button variant="secondary" onClick={() => booking.refetch()}>
+        <Button variant="outline" onClick={() => booking.refetch()}>
           Try again
         </Button>
       </div>
@@ -120,28 +120,30 @@ function EmailForm({ reference, onSubmit, initialError }: EmailFormProps) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <Card>
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-          <h1 className="text-xl font-bold">Booking {reference}</h1>
-          <p className="text-slate-700">
-            To keep your booking private, enter the email used when booking.
-          </p>
-          <Field id="contact-email" label="Email" error={error}>
-            <input
-              id="contact-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setError(undefined);
-              }}
-              aria-invalid={error !== undefined}
-              aria-describedby={error !== undefined ? "contact-email-error" : undefined}
-              className={inputClassName}
-            />
-          </Field>
-          <Button type="submit">Show booking</Button>
-        </form>
+        <CardContent>
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+            <h1 className="text-xl font-bold">Booking {reference}</h1>
+            <p className="text-slate-700">
+              To keep your booking private, enter the email used when booking.
+            </p>
+            <Field id="contact-email" label="Email" error={error}>
+              <input
+                id="contact-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setError(undefined);
+                }}
+                aria-invalid={error !== undefined}
+                aria-describedby={error !== undefined ? "contact-email-error" : undefined}
+                className={inputClassName}
+              />
+            </Field>
+            <Button type="submit">Show booking</Button>
+          </form>
+        </CardContent>
       </Card>
     </div>
   );

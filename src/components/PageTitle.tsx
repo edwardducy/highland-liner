@@ -1,3 +1,3 @@
 export function PageTitle({ title }: { title: string }) {
-  return <title>{`${title} · Shuttle`}</title>;
+  return <title>{`${title} · Highland Liner`}</title>;
 }

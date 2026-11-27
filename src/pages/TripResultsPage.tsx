@@ -2,15 +2,15 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { type TripSearchQuery, TripSearchQuerySchema } from "#shared/schemas";
 import { getPhilippineDate } from "#shared/time";
-import { Button } from "../components/Button";
-import { Card } from "../components/Card";
-import { PageMessage } from "../components/PageMessage";
-import { PageTitle } from "../components/PageTitle";
-import { TripCard } from "../components/TripCard";
-import { useStops } from "../queries/stops";
-import { useTripSearch } from "../queries/trips";
-import { getStopName } from "../utils/stops";
-import { addDaysToDate, formatDateInWords } from "../utils/time";
+import { PageMessage } from "@/components/PageMessage";
+import { PageTitle } from "@/components/PageTitle";
+import { TripCard } from "@/components/TripCard";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useStops } from "@/queries/stops";
+import { useTripSearch } from "@/queries/trips";
+import { getStopName } from "@/utils/stops";
+import { addDaysToDate, formatDateInWords } from "@/utils/time";
 
 export function TripResultsPage() {
   const [searchParams] = useSearchParams();
@@ -94,21 +94,25 @@ function TripResults({ search }: { search: TripSearchQuery }) {
         {trips.isPending && <p className="py-8 text-center text-slate-600">Looking for trips…</p>}
 
         {trips.isError && (
-          <Card className="flex flex-col items-start gap-3">
-            <p className="text-slate-700">{trips.error.message}</p>
-            <Button variant="secondary" onClick={() => trips.refetch()}>
-              Try again
-            </Button>
+          <Card>
+            <CardContent className="flex flex-col items-start gap-3">
+              <p className="text-slate-700">{trips.error.message}</p>
+              <Button variant="outline" onClick={() => trips.refetch()}>
+                Try again
+              </Button>
+            </CardContent>
           </Card>
         )}
 
         {trips.isSuccess && trips.data.length === 0 && (
-          <Card className="flex flex-col items-start gap-3">
-            <p className="font-semibold">No trips on this day.</p>
-            <p className="text-sm text-slate-700">Try the next day, or search another route.</p>
-            <Link to={getSearchPath(nextDate)} className="font-semibold text-brand-700 underline">
-              See {formatDateInWords(nextDate)}
-            </Link>
+          <Card>
+            <CardContent className="flex flex-col items-start gap-3">
+              <p className="font-semibold">No trips on this day.</p>
+              <p className="text-sm text-slate-700">Try the next day, or search another route.</p>
+              <Link to={getSearchPath(nextDate)} className="font-semibold text-brand-700 underline">
+                See {formatDateInWords(nextDate)}
+              </Link>
+            </CardContent>
           </Card>
         )}
 

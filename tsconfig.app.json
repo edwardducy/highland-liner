@@ -9,7 +9,8 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client", "./worker-configuration.d.ts"]
+    "types": ["vite/client", "./worker-configuration.d.ts"],
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src", "shared"]
 }

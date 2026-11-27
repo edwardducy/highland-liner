@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Stop } from "#shared/schemas";
-import { client } from "../api";
+import { client } from "@/api";
 
 export function useStops() {
   return useQuery({ queryKey: ["stops"], queryFn: fetchStops });

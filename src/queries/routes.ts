@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { RouteSummary } from "#shared/schemas";
-import { client } from "../api";
+import { client } from "@/api";
 
 export function useRoutes() {
   return useQuery({ queryKey: ["routes"], queryFn: fetchRoutes });

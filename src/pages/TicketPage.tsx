@@ -1,14 +1,15 @@
 import { CircleCheck, MapPin } from "lucide-react";
 import { Link } from "react-router";
 import type { BookingLookupResponse, BookingStop } from "#shared/schemas";
-import { BookingLoader, type BookingPageState } from "../components/BookingLoader";
-import { BookingSummary } from "../components/BookingSummary";
-import { Card } from "../components/Card";
-import { PageMessage } from "../components/PageMessage";
-import { PageTitle } from "../components/PageTitle";
-import { isPaymentOverdue } from "../utils/bookings";
-import { addMinutesToTimestamp, formatTime } from "../utils/time";
-import { isTripDelayed } from "../utils/trips";
+import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
+import { BookingSummary } from "@/components/BookingSummary";
+import { PageMessage } from "@/components/PageMessage";
+import { PageTitle } from "@/components/PageTitle";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { isPaymentOverdue } from "@/utils/bookings";
+import { addMinutesToTimestamp, formatTime } from "@/utils/time";
+import { isTripDelayed } from "@/utils/trips";
 
 const ARRIVE_EARLY_MINUTES = 30;
 
@@ -57,7 +58,7 @@ function Ticket({ booking, contactEmail }: TicketProps) {
         <Link
           to={`/bookings/${booking.reference}/payment`}
           state={pageState}
-          className="rounded-xl bg-brand-600 px-4 py-3 text-center font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          className={buttonVariants()}
         >
           Continue to payment
         </Link>
@@ -112,26 +113,28 @@ function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
         )}
 
         {!isCancelled && (
-          <Card className="flex flex-col gap-2">
-            <p className="font-semibold">
-              Be at {booking.from_stop.name} by {formatTime(beThereBy)}
-            </p>
-            <p className="text-sm text-slate-600">
-              That's {ARRIVE_EARLY_MINUTES} minutes before departure. Bring a valid ID for any
-              discounted fare.
-            </p>
-            <p className="flex items-start gap-2 text-sm text-slate-700">
-              <MapPin size={18} className="shrink-0 text-brand-700" aria-hidden="true" />
-              {booking.from_stop.address}
-            </p>
-            <a
-              href={getMapLink(booking.from_stop)}
-              target="_blank"
-              rel="noreferrer"
-              className="text-sm font-semibold text-brand-700 underline"
-            >
-              Open in Google Maps
-            </a>
+          <Card>
+            <CardContent className="flex flex-col gap-2">
+              <p className="font-semibold">
+                Be at {booking.from_stop.name} by {formatTime(beThereBy)}
+              </p>
+              <p className="text-sm text-slate-600">
+                That's {ARRIVE_EARLY_MINUTES} minutes before departure. Bring a valid ID for any
+                discounted fare.
+              </p>
+              <p className="flex items-start gap-2 text-sm text-slate-700">
+                <MapPin size={18} className="shrink-0 text-brand-700" aria-hidden="true" />
+                {booking.from_stop.address}
+              </p>
+              <a
+                href={getMapLink(booking.from_stop)}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-semibold text-brand-700 underline"
+              >
+                Open in Google Maps
+              </a>
+            </CardContent>
           </Card>
         )}
 

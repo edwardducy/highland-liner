@@ -6,12 +6,12 @@ import {
   BookingContactSchema,
   BookingReferenceParamsSchema,
 } from "#shared/schemas";
-import type { BookingPageState } from "../components/BookingLoader";
-import { Button } from "../components/Button";
-import { Card } from "../components/Card";
-import { Field, inputClassName } from "../components/Field";
-import { PageTitle } from "../components/PageTitle";
-import { bookingQueryOptions } from "../queries/bookings";
+import type { BookingPageState } from "@/components/BookingLoader";
+import { Field, inputClassName } from "@/components/Field";
+import { PageTitle } from "@/components/PageTitle";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { bookingQueryOptions } from "@/queries/bookings";
 
 type FieldErrors = {
   reference?: string;
@@ -71,47 +71,49 @@ export function FindBookingPage() {
       </div>
 
       <Card>
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-          <Field id="reference" label="Booking reference" error={errors.reference}>
-            <input
-              id="reference"
-              autoCapitalize="characters"
-              autoComplete="off"
-              placeholder="SHT-7K2MX"
-              value={reference}
-              onChange={(event) => {
-                setReference(event.target.value);
-                setErrors({ ...errors, reference: undefined });
-              }}
-              aria-invalid={errors.reference !== undefined}
-              className={inputClassName}
-            />
-          </Field>
-          <Field id="contact-email" label="Email used when booking" error={errors.email}>
-            <input
-              id="contact-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                setErrors({ ...errors, email: undefined });
-              }}
-              aria-invalid={errors.email !== undefined}
-              className={inputClassName}
-            />
-          </Field>
+        <CardContent>
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+            <Field id="reference" label="Booking reference" error={errors.reference}>
+              <input
+                id="reference"
+                autoCapitalize="characters"
+                autoComplete="off"
+                placeholder="SHT-7K2MX"
+                value={reference}
+                onChange={(event) => {
+                  setReference(event.target.value);
+                  setErrors({ ...errors, reference: undefined });
+                }}
+                aria-invalid={errors.reference !== undefined}
+                className={inputClassName}
+              />
+            </Field>
+            <Field id="contact-email" label="Email used when booking" error={errors.email}>
+              <input
+                id="contact-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setErrors({ ...errors, email: undefined });
+                }}
+                aria-invalid={errors.email !== undefined}
+                className={inputClassName}
+              />
+            </Field>
 
-          {submitError !== null && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-              {submitError}
-            </p>
-          )}
+            {submitError !== null && (
+              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+                {submitError}
+              </p>
+            )}
 
-          <Button type="submit" disabled={isSearching}>
-            {isSearching ? "Looking for your booking…" : "Find booking"}
-          </Button>
-        </form>
+            <Button type="submit" disabled={isSearching}>
+              {isSearching ? "Looking for your booking…" : "Find booking"}
+            </Button>
+          </form>
+        </CardContent>
       </Card>
 
       <p className="text-sm text-slate-600">

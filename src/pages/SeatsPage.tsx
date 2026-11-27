@@ -9,20 +9,20 @@ import {
   type TripSearchResult,
   TripStopsQuerySchema,
 } from "#shared/schemas";
-import type { BookingPageState } from "../components/BookingLoader";
-import { Button } from "../components/Button";
-import { Card } from "../components/Card";
-import { Field, inputClassName } from "../components/Field";
-import { PageMessage } from "../components/PageMessage";
-import { PageTitle } from "../components/PageTitle";
-import { SeatMap } from "../components/SeatMap";
-import { useCreateBooking } from "../queries/bookings";
-import { useStops } from "../queries/stops";
-import { useTripDetails, useTripSeats } from "../queries/trips";
-import { PASSENGER_TYPE_LABELS } from "../utils/passengers";
-import { formatPeso } from "../utils/prices";
-import { getStopName } from "../utils/stops";
-import { formatShortDate, formatTime } from "../utils/time";
+import type { BookingPageState } from "@/components/BookingLoader";
+import { Field, inputClassName } from "@/components/Field";
+import { PageMessage } from "@/components/PageMessage";
+import { PageTitle } from "@/components/PageTitle";
+import { SeatMap } from "@/components/SeatMap";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useCreateBooking } from "@/queries/bookings";
+import { useStops } from "@/queries/stops";
+import { useTripDetails, useTripSeats } from "@/queries/trips";
+import { PASSENGER_TYPE_LABELS } from "@/utils/passengers";
+import { formatPeso } from "@/utils/prices";
+import { getStopName } from "@/utils/stops";
+import { formatShortDate, formatTime } from "@/utils/time";
 
 type Passenger = {
   seat_number: number;
@@ -79,7 +79,7 @@ function SeatSelection({ tripId, from, to }: SeatSelectionProps) {
       <div className="mx-auto flex max-w-2xl flex-col items-start gap-3 px-4 py-8">
         <p className="text-slate-700">{message}</p>
         <Button
-          variant="secondary"
+          variant="outline"
           onClick={() => {
             trip.refetch();
             seats.refetch();
@@ -236,150 +236,161 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
           noValidate
           className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-4"
         >
-          <Card className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold">Choose your seats</h2>
-            <SeatMap
-              layout={layout}
-              takenSeats={takenSeats}
-              selectedSeats={selectedSeats}
-              onToggleSeat={toggleSeat}
-            />
-            {errors.passengers !== undefined && (
-              <p className="text-sm text-red-600">{errors.passengers}</p>
-            )}
-            {seatsTakenSinceSelected.length > 0 && (
-              <p className="text-sm text-red-600">
-                Seat {seatsTakenSinceSelected.map((passenger) => passenger.seat_number).join(", ")}{" "}
-                was just taken by someone else. Tap it to remove it, then choose another seat.
-              </p>
-            )}
+          <Card>
+            <CardContent className="flex flex-col gap-3">
+              <h2 className="text-lg font-bold">Choose your seats</h2>
+              <SeatMap
+                layout={layout}
+                takenSeats={takenSeats}
+                selectedSeats={selectedSeats}
+                onToggleSeat={toggleSeat}
+              />
+              {errors.passengers !== undefined && (
+                <p className="text-sm text-red-600">{errors.passengers}</p>
+              )}
+              {seatsTakenSinceSelected.length > 0 && (
+                <p className="text-sm text-red-600">
+                  Seat{" "}
+                  {seatsTakenSinceSelected.map((passenger) => passenger.seat_number).join(", ")} was
+                  just taken by someone else. Tap it to remove it, then choose another seat.
+                </p>
+              )}
+            </CardContent>
           </Card>
 
           {passengers.map((passenger) => (
-            <Card key={passenger.seat_number} className="flex flex-col gap-3">
-              <h2 className="font-bold">
-                Seat {passenger.seat_number}
-                <span className="float-right text-brand-700">
-                  {formatPeso(getTicketPrice(trip.price_centavos, passenger.passenger_type))}
-                </span>
-              </h2>
-              <Field
-                id={`passenger-${passenger.seat_number}-name`}
-                label="Passenger name"
-                error={errors[`seats.${passenger.seat_number}.passenger_name`]}
-              >
-                <input
+            <Card key={passenger.seat_number}>
+              <CardContent className="flex flex-col gap-3">
+                <h2 className="font-bold">
+                  Seat {passenger.seat_number}
+                  <span className="float-right text-brand-700">
+                    {formatPeso(getTicketPrice(trip.price_centavos, passenger.passenger_type))}
+                  </span>
+                </h2>
+                <Field
                   id={`passenger-${passenger.seat_number}-name`}
-                  value={passenger.passenger_name}
-                  onChange={(event) => {
-                    updatePassenger(passenger.seat_number, { passenger_name: event.target.value });
-                    clearError(`seats.${passenger.seat_number}.passenger_name`);
-                  }}
-                  aria-invalid={
-                    errors[`seats.${passenger.seat_number}.passenger_name`] !== undefined
-                  }
-                  className={inputClassName}
-                />
-              </Field>
-              <Field id={`passenger-${passenger.seat_number}-type`} label="Fare type">
-                <select
-                  id={`passenger-${passenger.seat_number}-type`}
-                  value={passenger.passenger_type}
-                  onChange={(event) =>
-                    updatePassenger(passenger.seat_number, {
-                      passenger_type: event.target.value as PassengerType,
-                    })
-                  }
-                  className={inputClassName}
+                  label="Passenger name"
+                  error={errors[`seats.${passenger.seat_number}.passenger_name`]}
                 >
-                  {Object.entries(PASSENGER_TYPE_LABELS).map(([type, label]) => (
-                    <option key={type} value={type}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              {passenger.passenger_type !== "regular" && (
-                <p className="text-sm text-slate-600">
-                  20% off. Show a valid {PASSENGER_TYPE_LABELS[passenger.passenger_type]} ID when
-                  boarding, or pay the regular fare.
-                </p>
-              )}
+                  <input
+                    id={`passenger-${passenger.seat_number}-name`}
+                    value={passenger.passenger_name}
+                    onChange={(event) => {
+                      updatePassenger(passenger.seat_number, {
+                        passenger_name: event.target.value,
+                      });
+                      clearError(`seats.${passenger.seat_number}.passenger_name`);
+                    }}
+                    aria-invalid={
+                      errors[`seats.${passenger.seat_number}.passenger_name`] !== undefined
+                    }
+                    className={inputClassName}
+                  />
+                </Field>
+                <Field id={`passenger-${passenger.seat_number}-type`} label="Fare type">
+                  <select
+                    id={`passenger-${passenger.seat_number}-type`}
+                    value={passenger.passenger_type}
+                    onChange={(event) =>
+                      updatePassenger(passenger.seat_number, {
+                        passenger_type: event.target.value as PassengerType,
+                      })
+                    }
+                    className={inputClassName}
+                  >
+                    {Object.entries(PASSENGER_TYPE_LABELS).map(([type, label]) => (
+                      <option key={type} value={type}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                {passenger.passenger_type !== "regular" && (
+                  <p className="text-sm text-slate-600">
+                    20% off. Show a valid {PASSENGER_TYPE_LABELS[passenger.passenger_type]} ID when
+                    boarding, or pay the regular fare.
+                  </p>
+                )}
+              </CardContent>
             </Card>
           ))}
 
-          <Card className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold">Contact details</h2>
-            <p className="text-sm text-slate-600">
-              We send the booking to this person. It can be someone who isn't traveling.
-            </p>
-            <Field id="contact-name" label="Full name" error={errors.contact_name}>
-              <input
-                id="contact-name"
-                autoComplete="name"
-                value={contactName}
-                onChange={(event) => {
-                  setContactName(event.target.value);
-                  clearError("contact_name");
-                }}
-                aria-invalid={errors.contact_name !== undefined}
-                className={inputClassName}
-              />
-            </Field>
-            <Field id="contact-mobile" label="Mobile number" error={errors.contact_mobile}>
-              <input
-                id="contact-mobile"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel"
-                placeholder="09171234567"
-                value={contactMobile}
-                onChange={(event) => {
-                  setContactMobile(event.target.value);
-                  clearError("contact_mobile");
-                }}
-                aria-invalid={errors.contact_mobile !== undefined}
-                className={inputClassName}
-              />
-            </Field>
-            <Field id="contact-email" label="Email" error={errors.contact_email}>
-              <input
-                id="contact-email"
-                type="email"
-                autoComplete="email"
-                value={contactEmail}
-                onChange={(event) => {
-                  setContactEmail(event.target.value);
-                  clearError("contact_email");
-                }}
-                aria-invalid={errors.contact_email !== undefined}
-                className={inputClassName}
-              />
-            </Field>
+          <Card>
+            <CardContent className="flex flex-col gap-3">
+              <h2 className="text-lg font-bold">Contact details</h2>
+              <p className="text-sm text-slate-600">
+                We send the booking to this person. It can be someone who isn't traveling.
+              </p>
+              <Field id="contact-name" label="Full name" error={errors.contact_name}>
+                <input
+                  id="contact-name"
+                  autoComplete="name"
+                  value={contactName}
+                  onChange={(event) => {
+                    setContactName(event.target.value);
+                    clearError("contact_name");
+                  }}
+                  aria-invalid={errors.contact_name !== undefined}
+                  className={inputClassName}
+                />
+              </Field>
+              <Field id="contact-mobile" label="Mobile number" error={errors.contact_mobile}>
+                <input
+                  id="contact-mobile"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  placeholder="09171234567"
+                  value={contactMobile}
+                  onChange={(event) => {
+                    setContactMobile(event.target.value);
+                    clearError("contact_mobile");
+                  }}
+                  aria-invalid={errors.contact_mobile !== undefined}
+                  className={inputClassName}
+                />
+              </Field>
+              <Field id="contact-email" label="Email" error={errors.contact_email}>
+                <input
+                  id="contact-email"
+                  type="email"
+                  autoComplete="email"
+                  value={contactEmail}
+                  onChange={(event) => {
+                    setContactEmail(event.target.value);
+                    clearError("contact_email");
+                  }}
+                  aria-invalid={errors.contact_email !== undefined}
+                  className={inputClassName}
+                />
+              </Field>
+            </CardContent>
           </Card>
 
-          <Card className="flex flex-col gap-3">
-            <p className="flex justify-between text-lg font-bold">
-              <span>
-                Total ({passengers.length} {passengers.length === 1 ? "seat" : "seats"})
-              </span>
-              <span className="text-brand-700">{formatPeso(totalCentavos)}</span>
-            </p>
-            <p className="text-sm text-slate-600">
-              You'll have 15 minutes to pay after this step. Your seats are held until then.
-            </p>
-            <p className="text-sm text-slate-600">
-              No booking fees. Tickets can't be refunded, unless we cancel the trip: then you get
-              your money back in full.
-            </p>
-            {booking.isError && (
-              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-                {booking.error.message}
+          <Card>
+            <CardContent className="flex flex-col gap-3">
+              <p className="flex justify-between text-lg font-bold">
+                <span>
+                  Total ({passengers.length} {passengers.length === 1 ? "seat" : "seats"})
+                </span>
+                <span className="text-brand-700">{formatPeso(totalCentavos)}</span>
               </p>
-            )}
-            <Button type="submit" disabled={booking.isPending}>
-              {booking.isPending ? "Holding your seats…" : "Continue to payment"}
-            </Button>
+              <p className="text-sm text-slate-600">
+                You'll have 15 minutes to pay after this step. Your seats are held until then.
+              </p>
+              <p className="text-sm text-slate-600">
+                No booking fees. Tickets can't be refunded, unless we cancel the trip: then you get
+                your money back in full.
+              </p>
+              {booking.isError && (
+                <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+                  {booking.error.message}
+                </p>
+              )}
+              <Button type="submit" disabled={booking.isPending}>
+                {booking.isPending ? "Holding your seats…" : "Continue to payment"}
+              </Button>
+            </CardContent>
           </Card>
         </form>
       )}

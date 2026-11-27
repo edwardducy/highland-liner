@@ -1,6 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BookingLookupResponse, CreateBookingRequest } from "#shared/schemas";
-import { client } from "../api";
+import { client } from "@/api";
 
 export class BookingNotFoundError extends Error {}
 

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { TripSearchQuery, TripSearchResult } from "#shared/schemas";
-import { client } from "../api";
+import { client } from "@/api";
 
 export function useTripSearch(search: TripSearchQuery) {
   return useQuery({

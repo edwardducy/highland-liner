@@ -1,5 +1,5 @@
-import { PageMessage } from "../components/PageMessage";
-import { PageTitle } from "../components/PageTitle";
+import { PageMessage } from "@/components/PageMessage";
+import { PageTitle } from "@/components/PageTitle";
 
 export function NotFoundPage() {
   return (

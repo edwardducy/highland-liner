@@ -2,17 +2,17 @@ import { Clock, ShieldCheck } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import type { BookingLookupResponse } from "#shared/schemas";
-import { BookingLoader, type BookingPageState } from "../components/BookingLoader";
-import { BookingSummary } from "../components/BookingSummary";
-import { Button } from "../components/Button";
-import { Card } from "../components/Card";
-import { PageMessage } from "../components/PageMessage";
-import { PageTitle } from "../components/PageTitle";
-import { useCurrentTime } from "../hooks/useCurrentTime";
-import { usePayBooking } from "../queries/bookings";
-import { isPaymentOverdue } from "../utils/bookings";
-import { formatPeso } from "../utils/prices";
-import { formatCountdown } from "../utils/time";
+import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
+import { BookingSummary } from "@/components/BookingSummary";
+import { PageMessage } from "@/components/PageMessage";
+import { PageTitle } from "@/components/PageTitle";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useCurrentTime } from "@/hooks/useCurrentTime";
+import { usePayBooking } from "@/queries/bookings";
+import { isPaymentOverdue } from "@/utils/bookings";
+import { formatPeso } from "@/utils/prices";
+import { formatCountdown } from "@/utils/time";
 
 type PaymentMethod = "gcash" | "maya" | "card";
 
@@ -102,47 +102,49 @@ function Payment({ booking, contactEmail }: PaymentProps) {
       <BookingSummary booking={booking} totalLabel="Total to pay" />
 
       <Card>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-lg font-bold">Pay with</legend>
-            {PAYMENT_METHODS.map((option) => (
-              <label
-                key={option}
-                className="flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3 ring-1 ring-slate-300 has-checked:bg-brand-50 has-checked:ring-2 has-checked:ring-brand-600"
-              >
-                <input
-                  type="radio"
-                  name="payment-method"
-                  value={option}
-                  checked={method === option}
-                  onChange={() => setMethod(option)}
-                  className="size-4 accent-brand-600"
-                />
-                <span className="font-medium">{PAYMENT_METHOD_LABELS[option]}</span>
-              </label>
-            ))}
-          </fieldset>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-lg font-bold">Pay with</legend>
+              {PAYMENT_METHODS.map((option) => (
+                <label
+                  key={option}
+                  className="flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3 ring-1 ring-slate-300 has-checked:bg-brand-50 has-checked:ring-2 has-checked:ring-brand-600"
+                >
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value={option}
+                    checked={method === option}
+                    onChange={() => setMethod(option)}
+                    className="size-4 accent-brand-600"
+                  />
+                  <span className="font-medium">{PAYMENT_METHOD_LABELS[option]}</span>
+                </label>
+              ))}
+            </fieldset>
 
-          <p className="text-sm text-slate-600">
-            No booking fees. Tickets can't be refunded, unless we cancel the trip: then you get your
-            money back in full.
-          </p>
-          <p className="text-sm text-slate-600">
-            This is a demo: no money is charged. Pressing Pay confirms the booking right away.
-          </p>
-
-          {pay.isError && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-              {pay.error.message}
+            <p className="text-sm text-slate-600">
+              No booking fees. Tickets can't be refunded, unless we cancel the trip: then you get
+              your money back in full.
             </p>
-          )}
+            <p className="text-sm text-slate-600">
+              This is a demo: no money is charged. Pressing Pay confirms the booking right away.
+            </p>
 
-          <Button type="submit" disabled={pay.isPending}>
-            {pay.isPending
-              ? "Confirming your payment…"
-              : `Pay ${formatPeso(booking.total_centavos)} with ${PAYMENT_METHOD_LABELS[method]}`}
-          </Button>
-        </form>
+            {pay.isError && (
+              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+                {pay.error.message}
+              </p>
+            )}
+
+            <Button type="submit" disabled={pay.isPending}>
+              {pay.isPending
+                ? "Confirming your payment…"
+                : `Pay ${formatPeso(booking.total_centavos)} with ${PAYMENT_METHOD_LABELS[method]}`}
+            </Button>
+          </form>
+        </CardContent>
       </Card>
 
       <p className="flex items-start gap-2 text-sm text-slate-700">
