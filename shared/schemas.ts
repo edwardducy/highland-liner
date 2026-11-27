@@ -4,7 +4,7 @@ export const TRIP_STATUSES = ["scheduled", "cancelled"] as const;
 export const BOOKING_STATUSES = ["pending_payment", "confirmed", "expired", "cancelled"] as const;
 export const PASSENGER_TYPES = ["regular", "student", "senior", "pwd"] as const;
 
-export const BOOKING_REFERENCE_PREFIX = "SHT-";
+export const BOOKING_REFERENCE_PREFIX = "HL-";
 export const BOOKING_REFERENCE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 export const BOOKING_REFERENCE_LENGTH = 5;
 
@@ -84,6 +84,7 @@ export const SeatLayoutSchema = z.object({
   left_seats_per_row: z.number().int(),
   right_seats_per_row: z.number().int(),
   back_row_seats: z.number().int(),
+  has_comfort_room: z.boolean(),
 });
 export type SeatLayout = z.infer<typeof SeatLayoutSchema>;
 
@@ -98,6 +99,9 @@ export const StopSchema = z.object({
   name: z.string(),
   city: z.string(),
   province: z.string(),
+  address: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
 });
 export type Stop = z.infer<typeof StopSchema>;
 
@@ -115,10 +119,14 @@ export const RouteSummarySchema = z.object({
   id: z.number().int(),
   from: RouteEndSchema,
   to: RouteEndSchema,
-  stops_along_the_way: z.array(z.string()),
-  duration_minutes: z.number().int(),
-  lowest_price_centavos: z.number().int(),
+  via: z.string(),
   departure_times: z.array(z.string()),
+  fares: z.array(
+    z.object({
+      bus_class_name: z.string(),
+      price_centavos: z.number().int(),
+    }),
+  ),
 });
 export type RouteSummary = z.infer<typeof RouteSummarySchema>;
 

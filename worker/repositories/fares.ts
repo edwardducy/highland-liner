@@ -1,7 +1,7 @@
-import { and, eq, lt } from "drizzle-orm";
+import { and, asc, eq, lt } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
-import { fares, route_stops } from "../db/tables";
+import { bus_classes, fares, route_stops } from "../db/tables";
 
 type FareFilters = {
   routeId: number;
@@ -44,6 +44,7 @@ export async function findFarePrice(
 
 type FareRow = {
   route_id: number;
+  bus_class_name: string;
   from_stop_id: number;
   to_stop_id: number;
   price_centavos: number;
@@ -53,9 +54,12 @@ export async function findAllFares(database: D1Database): Promise<FareRow[]> {
   return drizzle(database)
     .select({
       route_id: fares.route_id,
+      bus_class_name: bus_classes.name,
       from_stop_id: fares.from_stop_id,
       to_stop_id: fares.to_stop_id,
       price_centavos: fares.price_centavos,
     })
-    .from(fares);
+    .from(fares)
+    .innerJoin(bus_classes, eq(bus_classes.id, fares.bus_class_id))
+    .orderBy(asc(fares.price_centavos));
 }

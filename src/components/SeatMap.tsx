@@ -44,6 +44,11 @@ export function SeatMap({ layout, takenSeats, selectedSeats, onToggleSeat }: Sea
             <div className="flex justify-between gap-2">{backRow.map(renderSeat)}</div>
           )}
         </div>
+        {layout.has_comfort_room && (
+          <p className="mt-3 rounded-lg bg-slate-200 py-1 text-center text-xs font-semibold text-slate-600">
+            Comfort room
+          </p>
+        )}
       </div>
 
       <ul className="flex gap-4 text-xs text-slate-600">

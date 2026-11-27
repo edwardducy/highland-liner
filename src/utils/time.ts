@@ -34,6 +34,10 @@ export function formatScheduleTime(time: string): string {
   return TIME.format(new Date(`2000-01-01T${time}:00+08:00`));
 }
 
+export function formatCalendarDate(date: string): string {
+  return SHORT_DATE.format(new Date(`${date}T12:00:00+08:00`));
+}
+
 export function formatShortDate(timestamp: string): string {
   return SHORT_DATE.format(new Date(timestamp));
 }
@@ -45,21 +49,6 @@ export function addDaysToDate(date: string, days: number): string {
 
 export function addMinutesToTimestamp(timestamp: string, minutes: number): string {
   return new Date(Date.parse(timestamp) + minutes * MINUTE_MS).toISOString();
-}
-
-export function getMinutesBetween(start: string, end: string): number {
-  return Math.round((Date.parse(end) - Date.parse(start)) / MINUTE_MS);
-}
-
-export function formatDuration(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-
-  if (remainingMinutes === 0) {
-    return `${hours}h`;
-  }
-
-  return `${hours}h ${remainingMinutes}m`;
 }
 
 export function formatCountdown(ms: number): string {

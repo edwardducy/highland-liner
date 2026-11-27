@@ -33,16 +33,19 @@ export async function getRouteSummaries(database: D1Database): Promise<RouteSumm
       .map((schedule) => schedule.departure_time)
       .sort();
 
-    const fullRoutePrices = fares
+    const fullRouteFares = fares
       .filter(
         (fare) =>
           fare.route_id === routeId &&
           fare.from_stop_id === firstStop.stop_id &&
           fare.to_stop_id === lastStop.stop_id,
       )
-      .map((fare) => fare.price_centavos);
+      .map((fare) => ({
+        bus_class_name: fare.bus_class_name,
+        price_centavos: fare.price_centavos,
+      }));
 
-    if (departureTimes.length === 0 || fullRoutePrices.length === 0) {
+    if (departureTimes.length === 0 || fullRouteFares.length === 0) {
       continue;
     }
 
@@ -50,10 +53,9 @@ export async function getRouteSummaries(database: D1Database): Promise<RouteSumm
       id: routeId,
       from: { slug: firstStop.slug, name: firstStop.name },
       to: { slug: lastStop.slug, name: lastStop.name },
-      stops_along_the_way: stopsOfRoute.slice(1, -1).map((routeStop) => routeStop.name),
-      duration_minutes: lastStop.minutes_from_start - firstStop.minutes_from_start,
-      lowest_price_centavos: Math.min(...fullRoutePrices),
+      via: firstStop.via,
       departure_times: [...new Set(departureTimes)],
+      fares: fullRouteFares,
     });
   }
 

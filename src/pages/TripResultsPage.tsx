@@ -52,7 +52,7 @@ function TripResults({ search }: { search: TripSearchQuery }) {
   return (
     <div>
       <PageTitle title={`${fromName} to ${toName}`} />
-      <section className="bg-gradient-to-br from-brand-700 to-brand-900 pt-6 pb-6 text-white">
+      <section className="bg-linear-to-br from-brand-700 to-brand-900 pt-6 pb-6 text-white">
         <div className="mx-auto flex max-w-2xl items-start justify-between gap-3 px-4">
           <div>
             <h1 className="text-xl font-bold">

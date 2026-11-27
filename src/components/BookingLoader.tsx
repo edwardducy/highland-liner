@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import {
+  BOOKING_REFERENCE_PREFIX,
   BookingContactSchema,
   type BookingLookupResponse,
   BookingReferenceParamsSchema,
@@ -29,7 +30,7 @@ export function BookingLoader({ children }: BookingLoaderProps) {
   if (!referenceParams.success) {
     return (
       <PageMessage title="This booking link isn't right">
-        Booking references look like SHT-7K2MX.
+        Booking references look like {BOOKING_REFERENCE_PREFIX}7K2MX.
       </PageMessage>
     );
   }

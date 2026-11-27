@@ -78,7 +78,7 @@ export function FindBookingPage() {
                 id="reference"
                 autoCapitalize="characters"
                 autoComplete="off"
-                placeholder="SHT-7K2MX"
+                placeholder={`${BOOKING_REFERENCE_PREFIX}7K2MX`}
                 value={reference}
                 onChange={(event) => {
                   setReference(event.target.value);

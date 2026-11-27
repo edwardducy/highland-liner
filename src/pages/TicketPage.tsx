@@ -1,17 +1,16 @@
 import { CircleCheck, MapPin } from "lucide-react";
 import { Link } from "react-router";
-import type { BookingLookupResponse, BookingStop } from "#shared/schemas";
+import type { BookingLookupResponse } from "#shared/schemas";
 import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
 import { BookingSummary } from "@/components/BookingSummary";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { isPaymentOverdue } from "@/utils/bookings";
+import { ARRIVE_EARLY_MINUTES, isPaymentOverdue } from "@/utils/bookings";
+import { getMapLink } from "@/utils/stops";
 import { addMinutesToTimestamp, formatTime } from "@/utils/time";
 import { isTripDelayed } from "@/utils/trips";
-
-const ARRIVE_EARLY_MINUTES = 30;
 
 export function TicketPage() {
   return (
@@ -78,7 +77,7 @@ function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
 
   return (
     <div>
-      <section className="bg-gradient-to-br from-brand-700 to-brand-900 py-6 text-white">
+      <section className="bg-linear-to-br from-brand-700 to-brand-900 py-6 text-white">
         <div className="mx-auto max-w-2xl px-4">
           <p className="flex items-center gap-2 font-semibold text-brand-100">
             <CircleCheck size={20} aria-hidden="true" />
@@ -150,8 +149,4 @@ function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
       </div>
     </div>
   );
-}
-
-function getMapLink(stop: BookingStop): string {
-  return `https://www.google.com/maps/search/?api=1&query=${stop.latitude},${stop.longitude}`;
 }

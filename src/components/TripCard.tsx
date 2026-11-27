@@ -4,7 +4,7 @@ import { getPhilippineDate } from "#shared/time";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatPeso } from "@/utils/prices";
-import { formatDuration, formatShortDate, formatTime, getMinutesBetween } from "@/utils/time";
+import { formatShortDate, formatTime } from "@/utils/time";
 import { isTripDelayed } from "@/utils/trips";
 
 const FEW_SEATS_LEFT = 10;
@@ -25,7 +25,6 @@ export function TripCard({ trip, fromName, toName, searchDate, seatsPath }: Trip
 
   const arrivalDate = getPhilippineDate(Date.parse(trip.scheduled_arrival_at));
   const arrivesAnotherDay = arrivalDate !== searchDate;
-  const duration = getMinutesBetween(trip.scheduled_departure_at, trip.scheduled_arrival_at);
 
   return (
     <Card className={canSelect ? "" : "opacity-75"}>
@@ -34,9 +33,7 @@ export function TripCard({ trip, fromName, toName, searchDate, seatsPath }: Trip
           <div>
             <p className="text-xl font-bold">
               {formatTime(trip.scheduled_departure_at)}
-              <span className="px-2 text-sm font-normal text-slate-500">
-                {formatDuration(duration)}
-              </span>
+              <span className="px-2 font-normal text-slate-400">→</span>
               {formatTime(trip.scheduled_arrival_at)}
             </p>
             <p className="text-sm text-slate-600">

@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/bricolage-grotesque";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -17,10 +18,12 @@
   --color-brand-800: #17432e;
   --color-brand-900: #123526;
   --color-brand-950: #0a1f16;
+  --color-cream: #f6f3ec;
+  --font-display: "Bricolage Grotesque Variable", sans-serif;
 }
 
 @theme inline {
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
   --font-sans: "Inter Variable", sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -50,7 +53,7 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  --background: var(--color-cream);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);

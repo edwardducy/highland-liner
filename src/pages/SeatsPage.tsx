@@ -210,7 +210,7 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
 
   return (
     <div>
-      <section className="bg-gradient-to-br from-brand-700 to-brand-900 py-6 text-white">
+      <section className="bg-linear-to-br from-brand-700 to-brand-900 py-6 text-white">
         <div className="mx-auto max-w-2xl px-4">
           <h1 className="text-xl font-bold">
             {getStopName(stops.data, from)} to {getStopName(stops.data, to)}

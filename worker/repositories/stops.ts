@@ -5,7 +5,15 @@ import { stops } from "../db/tables";
 
 export async function findAllStops(database: D1Database): Promise<Stop[]> {
   return drizzle(database)
-    .select({ slug: stops.slug, name: stops.name, city: stops.city, province: stops.province })
+    .select({
+      slug: stops.slug,
+      name: stops.name,
+      city: stops.city,
+      province: stops.province,
+      address: stops.address,
+      latitude: stops.latitude,
+      longitude: stops.longitude,
+    })
     .from(stops)
     .orderBy(asc(stops.name));
 }

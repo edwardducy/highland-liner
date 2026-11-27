@@ -141,6 +141,7 @@ export async function findSeatLayoutByTripId(
       left_seats_per_row: bus_classes.left_seats_per_row,
       right_seats_per_row: bus_classes.right_seats_per_row,
       back_row_seats: bus_classes.back_row_seats,
+      has_comfort_room: bus_classes.has_comfort_room,
     })
     .from(trips)
     .innerJoin(buses, eq(buses.id, trips.bus_id))
