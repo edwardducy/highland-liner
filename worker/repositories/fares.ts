@@ -20,8 +20,14 @@ export async function findFarePrice(
   const fare = await drizzle(database)
     .select({ price_centavos: fares.price_centavos })
     .from(fares)
-    .innerJoin(fromStop, and(eq(fromStop.route_id, fares.route_id), eq(fromStop.stop_id, fares.from_stop_id)))
-    .innerJoin(toStop, and(eq(toStop.route_id, fares.route_id), eq(toStop.stop_id, fares.to_stop_id)))
+    .innerJoin(
+      fromStop,
+      and(eq(fromStop.route_id, fares.route_id), eq(fromStop.stop_id, fares.from_stop_id)),
+    )
+    .innerJoin(
+      toStop,
+      and(eq(toStop.route_id, fares.route_id), eq(toStop.stop_id, fares.to_stop_id)),
+    )
     .where(
       and(
         eq(fares.route_id, routeId),

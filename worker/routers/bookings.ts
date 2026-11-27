@@ -1,16 +1,21 @@
 import { Hono } from "hono";
 import {
   BookingContactSchema,
-  BookingReferenceParamsSchema,
-  CreateBookingRequestSchema,
   type BookingLookupResponse,
   type BookingPaymentResponse,
+  BookingReferenceParamsSchema,
+  CreateBookingRequestSchema,
   type CreateBookingResponse,
 } from "#shared/schemas";
 import { rateLimit } from "../middleware/rate-limit";
 import { validate } from "../middleware/validate";
 import { findBookingByReferenceAndEmail } from "../repositories/bookings";
-import { createBooking, payBooking, type BookingError, type PaymentError } from "../services/bookings";
+import {
+  type BookingError,
+  createBooking,
+  type PaymentError,
+  payBooking,
+} from "../services/bookings";
 
 type ErrorResponse = { status: 404 | 409; message: string };
 
@@ -31,17 +36,22 @@ const PAYMENT_ERRORS: Record<PaymentError, ErrorResponse> = {
 };
 
 const bookingRouter = new Hono<{ Bindings: Env }>()
-  .post("/", rateLimit("booking"), validate("json", CreateBookingRequestSchema), async (context) => {
-    const result = await createBooking(context.env.DB, context.req.valid("json"));
+  .post(
+    "/",
+    rateLimit("booking"),
+    validate("json", CreateBookingRequestSchema),
+    async (context) => {
+      const result = await createBooking(context.env.DB, context.req.valid("json"));
 
-    if (!result.ok) {
-      const { status, message } = BOOKING_ERRORS[result.error];
-      return context.json({ error: message }, status);
-    }
+      if (!result.ok) {
+        const { status, message } = BOOKING_ERRORS[result.error];
+        return context.json({ error: message }, status);
+      }
 
-    const responseBody: CreateBookingResponse = result.booking;
-    return context.json(responseBody, 201);
-  })
+      const responseBody: CreateBookingResponse = result.booking;
+      return context.json(responseBody, 201);
+    },
+  )
   .get(
     "/:reference",
     validate("param", BookingReferenceParamsSchema),
@@ -50,7 +60,10 @@ const bookingRouter = new Hono<{ Bindings: Env }>()
       const { reference } = context.req.valid("param");
       const { contact_email } = context.req.valid("query");
 
-      const booking = await findBookingByReferenceAndEmail(context.env.DB, { reference, contactEmail: contact_email });
+      const booking = await findBookingByReferenceAndEmail(context.env.DB, {
+        reference,
+        contactEmail: contact_email,
+      });
 
       if (booking === undefined) {
         return context.json({ error: "Booking not found" }, 404);

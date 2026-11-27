@@ -21,7 +21,9 @@ export const HealthResponseSchema = z.object({
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
-const StopSlugSchema = z.string().regex(/^[a-z0-9-]+$/, "Use lowercase letters, digits and hyphens");
+const StopSlugSchema = z
+  .string()
+  .regex(/^[a-z0-9-]+$/, "Use lowercase letters, digits and hyphens");
 
 export const TripSearchQuerySchema = z
   .object({
@@ -57,7 +59,10 @@ export const TripSearchResponseSchema = z.object({
 export type TripSearchResponse = z.infer<typeof TripSearchResponseSchema>;
 
 export const TripSeatsParamsSchema = z.object({
-  tripId: z.string().regex(/^[1-9][0-9]*$/, "Must be a whole number above 0").transform(Number),
+  tripId: z
+    .string()
+    .regex(/^[1-9][0-9]*$/, "Must be a whole number above 0")
+    .transform(Number),
 });
 
 export const TripSeatsResponseSchema = z.object({

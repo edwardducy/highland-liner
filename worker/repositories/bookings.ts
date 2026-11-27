@@ -1,8 +1,17 @@
-import { and, asc, eq, gt, inArray, isNull, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, lte, type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { BookingLookupResponse } from "#shared/schemas";
-import { bookings, bus_classes, buses, route_stops, routes, stops, tickets, trips } from "../db/tables";
+import {
+  bookings,
+  bus_classes,
+  buses,
+  route_stops,
+  routes,
+  stops,
+  tickets,
+  trips,
+} from "../db/tables";
 import { addMinutesSql, addMinutesSqlOrNull } from "../db/time";
 import { sumTicketPrices } from "../utils/prices";
 
@@ -25,7 +34,9 @@ export async function saveBooking(
   try {
     await drizzleDb.batch([
       drizzleDb.insert(bookings).values(booking),
-      ...newTickets.map((ticket) => drizzleDb.insert(tickets).values({ ...ticket, booking_id: bookingId })),
+      ...newTickets.map((ticket) =>
+        drizzleDb.insert(tickets).values({ ...ticket, booking_id: bookingId }),
+      ),
     ]);
     return "saved";
   } catch (error) {
@@ -53,7 +64,11 @@ export async function expireOverdueBookings(database: D1Database, now: string): 
       .update(tickets)
       .set({ voided_at: now })
       .where(and(inArray(tickets.booking_id, overdueBookingIds), isNull(tickets.voided_at))),
-    drizzleDb.update(bookings).set({ status: "expired" }).where(isOverdue).returning({ id: bookings.id }),
+    drizzleDb
+      .update(bookings)
+      .set({ status: "expired" })
+      .where(isOverdue)
+      .returning({ id: bookings.id }),
   ]);
 
   const expiredBookings = results[1];
@@ -88,7 +103,10 @@ export async function findBookingByReferenceAndEmail(
         remarks: trips.remarks,
         scheduled_departure_at: addMinutesSql(scheduledStart, fromRouteStop.minutes_from_start),
         scheduled_arrival_at: addMinutesSql(scheduledStart, toRouteStop.minutes_from_start),
-        estimated_departure_at: addMinutesSqlOrNull(estimatedStart, fromRouteStop.minutes_from_start),
+        estimated_departure_at: addMinutesSqlOrNull(
+          estimatedStart,
+          fromRouteStop.minutes_from_start,
+        ),
         estimated_arrival_at: addMinutesSqlOrNull(estimatedStart, toRouteStop.minutes_from_start),
       },
     })
@@ -101,9 +119,15 @@ export async function findBookingByReferenceAndEmail(
     .innerJoin(toStop, eq(toStop.id, bookings.to_stop_id))
     .innerJoin(
       fromRouteStop,
-      and(eq(fromRouteStop.route_id, trips.route_id), eq(fromRouteStop.stop_id, bookings.from_stop_id)),
+      and(
+        eq(fromRouteStop.route_id, trips.route_id),
+        eq(fromRouteStop.stop_id, bookings.from_stop_id),
+      ),
     )
-    .innerJoin(toRouteStop, and(eq(toRouteStop.route_id, trips.route_id), eq(toRouteStop.stop_id, bookings.to_stop_id)))
+    .innerJoin(
+      toRouteStop,
+      and(eq(toRouteStop.route_id, trips.route_id), eq(toRouteStop.stop_id, bookings.to_stop_id)),
+    )
     .where(matchesReferenceAndEmail(lookup))
     .get();
 
@@ -126,16 +150,29 @@ export async function findBookingByReferenceAndEmail(
   return { ...booking, total_centavos: sumTicketPrices(bookingTickets), tickets: bookingTickets };
 }
 
-export async function confirmBooking(database: D1Database, lookup: BookingLookup, now: string): Promise<boolean> {
+export async function confirmBooking(
+  database: D1Database,
+  lookup: BookingLookup,
+  now: string,
+): Promise<boolean> {
   const confirmedBookings = await drizzle(database)
     .update(bookings)
     .set({ status: "confirmed", paid_at: now })
-    .where(and(matchesReferenceAndEmail(lookup), eq(bookings.status, "pending_payment"), gt(bookings.payment_due_at, now)))
+    .where(
+      and(
+        matchesReferenceAndEmail(lookup),
+        eq(bookings.status, "pending_payment"),
+        gt(bookings.payment_due_at, now),
+      ),
+    )
     .returning({ id: bookings.id });
 
   return confirmedBookings.length > 0;
 }
 
 function matchesReferenceAndEmail({ reference, contactEmail }: BookingLookup): SQL | undefined {
-  return and(eq(bookings.reference, reference), eq(sql`lower(${bookings.contact_email})`, contactEmail.toLowerCase()));
+  return and(
+    eq(bookings.reference, reference),
+    eq(sql`lower(${bookings.contact_email})`, contactEmail.toLowerCase()),
+  );
 }

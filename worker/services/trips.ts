@@ -1,6 +1,12 @@
 import { findActiveTripSchedules } from "../repositories/trip-schedules";
 import { saveMissingTrips } from "../repositories/trips";
-import { addDays, addMinutes, getPhilippineDate, parsePhilippineDateTime, toDatabaseTimestamp } from "../utils/time";
+import {
+  addDays,
+  addMinutes,
+  getPhilippineDate,
+  parsePhilippineDateTime,
+  toDatabaseTimestamp,
+} from "../utils/time";
 
 const DAYS_AHEAD = 7;
 
@@ -19,7 +25,9 @@ export async function createUpcomingTrips(database: D1Database, now: number): Pr
         route_id: schedule.route_id,
         bus_id: schedule.bus_id,
         scheduled_departure_at: toDatabaseTimestamp(departureMs),
-        scheduled_arrival_at: toDatabaseTimestamp(addMinutes(departureMs, schedule.duration_minutes)),
+        scheduled_arrival_at: toDatabaseTimestamp(
+          addMinutes(departureMs, schedule.duration_minutes),
+        ),
       });
     }
   }

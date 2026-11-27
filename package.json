@@ -17,7 +17,9 @@
     "db:reset:local": "rm -rf .wrangler/state/v3/d1 && pnpm db:migrate:local && pnpm db:seed:local",
     "db:migrate:remote": "wrangler d1 migrations apply shuttle-db --remote",
     "db:seed:remote": "wrangler d1 execute shuttle-db --remote --file=seed.sql",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "lint": "biome check",
+    "lint:fix": "biome check --write"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",
@@ -28,6 +30,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@cloudflare/vite-plugin": "^1.70.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",

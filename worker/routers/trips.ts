@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import {
   TripSearchQuerySchema,
-  TripSeatsParamsSchema,
   type TripSearchResponse,
+  TripSeatsParamsSchema,
   type TripSeatsResponse,
 } from "#shared/schemas";
 import { validate } from "../middleware/validate";

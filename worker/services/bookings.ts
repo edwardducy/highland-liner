@@ -1,5 +1,15 @@
-import type { BookingPaymentResponse, CreateBookingRequest, CreateBookingResponse, PassengerType } from "#shared/schemas";
-import { confirmBooking, findBookingByReferenceAndEmail, saveBooking, type BookingLookup } from "../repositories/bookings";
+import type {
+  BookingPaymentResponse,
+  CreateBookingRequest,
+  CreateBookingResponse,
+  PassengerType,
+} from "#shared/schemas";
+import {
+  type BookingLookup,
+  confirmBooking,
+  findBookingByReferenceAndEmail,
+  saveBooking,
+} from "../repositories/bookings";
 import { findFarePrice } from "../repositories/fares";
 import { findStopIdBySlug } from "../repositories/stops";
 import { findTripById } from "../repositories/trips";
@@ -19,9 +29,14 @@ export type BookingError =
   | "seat_not_on_bus"
   | "seat_taken";
 
-type CreateBookingResult = { ok: true; booking: CreateBookingResponse } | { ok: false; error: BookingError };
+type CreateBookingResult =
+  | { ok: true; booking: CreateBookingResponse }
+  | { ok: false; error: BookingError };
 
-export async function createBooking(database: D1Database, request: CreateBookingRequest): Promise<CreateBookingResult> {
+export async function createBooking(
+  database: D1Database,
+  request: CreateBookingRequest,
+): Promise<CreateBookingResult> {
   const trip = await findTripById(database, request.trip_id);
 
   if (trip === undefined) {
@@ -38,7 +53,9 @@ export async function createBooking(database: D1Database, request: CreateBooking
   const paymentDueAt = toDatabaseTimestamp(Date.now() + PAYMENT_WINDOW_MS);
 
   const isBookingOpen =
-    trip.status === "scheduled" && trip.departed_at === null && trip.scheduled_departure_at > paymentDueAt;
+    trip.status === "scheduled" &&
+    trip.departed_at === null &&
+    trip.scheduled_departure_at > paymentDueAt;
 
   if (!isBookingOpen) {
     return { ok: false, error: "booking_closed" };
@@ -94,7 +111,12 @@ export async function createBooking(database: D1Database, request: CreateBooking
     if (outcome === "saved") {
       return {
         ok: true,
-        booking: { reference, status: "pending_payment", payment_due_at: paymentDueAt, total_centavos: totalCentavos },
+        booking: {
+          reference,
+          status: "pending_payment",
+          payment_due_at: paymentDueAt,
+          total_centavos: totalCentavos,
+        },
       };
     }
   }
@@ -102,11 +124,20 @@ export async function createBooking(database: D1Database, request: CreateBooking
   throw new Error("Could not create a unique booking reference");
 }
 
-export type PaymentError = "booking_not_found" | "already_paid" | "booking_cancelled" | "payment_expired";
+export type PaymentError =
+  | "booking_not_found"
+  | "already_paid"
+  | "booking_cancelled"
+  | "payment_expired";
 
-type PayBookingResult = { ok: true; booking: BookingPaymentResponse } | { ok: false; error: PaymentError };
+type PayBookingResult =
+  | { ok: true; booking: BookingPaymentResponse }
+  | { ok: false; error: PaymentError };
 
-export async function payBooking(database: D1Database, lookup: BookingLookup): Promise<PayBookingResult> {
+export async function payBooking(
+  database: D1Database,
+  lookup: BookingLookup,
+): Promise<PayBookingResult> {
   const now = toDatabaseTimestamp(Date.now());
   const isConfirmed = await confirmBooking(database, lookup, now);
 

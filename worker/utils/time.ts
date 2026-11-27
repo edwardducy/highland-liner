@@ -4,7 +4,7 @@ const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function toDatabaseTimestamp(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 19) + "Z";
+  return `${new Date(ms).toISOString().slice(0, 19)}Z`;
 }
 
 export function parsePhilippineDateTime(date: string, time: string): number {
@@ -25,5 +25,8 @@ export function addMinutes(ms: number, minutes: number): number {
 
 export function getStartAndEndOfDay(date: string): { dayStart: string; dayEnd: string } {
   const startMs = parsePhilippineDateTime(date, "00:00");
-  return { dayStart: toDatabaseTimestamp(startMs), dayEnd: toDatabaseTimestamp(addDays(startMs, 1)) };
+  return {
+    dayStart: toDatabaseTimestamp(startMs),
+    dayEnd: toDatabaseTimestamp(addDays(startMs, 1)),
+  };
 }

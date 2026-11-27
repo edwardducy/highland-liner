@@ -2,7 +2,16 @@ import { and, asc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { TripSearchResult, TripStatus } from "#shared/schemas";
-import { bus_classes, buses, fares, route_stops, routes, tickets, trip_events, trips } from "../db/tables";
+import {
+  bus_classes,
+  buses,
+  fares,
+  route_stops,
+  routes,
+  tickets,
+  trip_events,
+  trips,
+} from "../db/tables";
 import { addMinutesSql, addMinutesSqlOrNull } from "../db/time";
 
 type TripSearchFilters = {
@@ -30,7 +39,10 @@ export async function searchTrips(
   const drizzleDb = drizzle(database);
   const fromStop = alias(route_stops, "from_stop");
   const toStop = alias(route_stops, "to_stop");
-  const seatsTaken = drizzleDb.$count(tickets, and(eq(tickets.trip_id, trips.id), isNull(tickets.voided_at)));
+  const seatsTaken = drizzleDb.$count(
+    tickets,
+    and(eq(tickets.trip_id, trips.id), isNull(tickets.voided_at)),
+  );
   const scheduledStart = trips.scheduled_departure_at;
   const estimatedStart = trips.estimated_departure_at;
   const departureAt = addMinutesSql(scheduledStart, fromStop.minutes_from_start);
@@ -54,7 +66,10 @@ export async function searchTrips(
     .innerJoin(routes, eq(routes.id, trips.route_id))
     .innerJoin(buses, eq(buses.id, trips.bus_id))
     .innerJoin(bus_classes, eq(bus_classes.id, buses.bus_class_id))
-    .innerJoin(fromStop, and(eq(fromStop.route_id, trips.route_id), eq(fromStop.stop_id, fromStopId)))
+    .innerJoin(
+      fromStop,
+      and(eq(fromStop.route_id, trips.route_id), eq(fromStop.stop_id, fromStopId)),
+    )
     .innerJoin(toStop, and(eq(toStop.route_id, trips.route_id), eq(toStop.stop_id, toStopId)))
     .innerJoin(
       fares,
@@ -75,7 +90,10 @@ export async function searchTrips(
     .orderBy(asc(departureAt), asc(trips.id));
 }
 
-export async function findSeatCountByTripId(database: D1Database, tripId: number): Promise<number | undefined> {
+export async function findSeatCountByTripId(
+  database: D1Database,
+  tripId: number,
+): Promise<number | undefined> {
   const bus = await drizzle(database)
     .select({ seat_count: buses.seat_count })
     .from(trips)
@@ -86,7 +104,10 @@ export async function findSeatCountByTripId(database: D1Database, tripId: number
   return bus?.seat_count;
 }
 
-export async function findTripById(database: D1Database, tripId: number): Promise<TripForBooking | undefined> {
+export async function findTripById(
+  database: D1Database,
+  tripId: number,
+): Promise<TripForBooking | undefined> {
   return drizzle(database)
     .select({
       route_id: trips.route_id,
