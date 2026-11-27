@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpDown, BadgePercent, Search, Ticket, Wallet } from "lucide-react";
 import { type FormEvent, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { getPhilippineDate } from "#shared/time";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
@@ -21,12 +21,16 @@ type SearchErrors = {
 
 export function HomePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const stops = useStops();
   const today = getPhilippineDate(Date.now());
 
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [date, setDate] = useState(today);
+  const requestedDate = searchParams.get("date");
+  const initialDate = requestedDate !== null && requestedDate >= today ? requestedDate : today;
+
+  const [from, setFrom] = useState(searchParams.get("from") ?? "");
+  const [to, setTo] = useState(searchParams.get("to") ?? "");
+  const [date, setDate] = useState(initialDate);
   const [errors, setErrors] = useState<SearchErrors>({});
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
