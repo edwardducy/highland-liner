@@ -10,6 +10,8 @@
     "db:migrate:local": "wrangler d1 migrations apply shuttle-db --local",
     "db:seed:local": "wrangler d1 execute shuttle-db --local --file=seed.sql",
     "db:reset:local": "rm -rf .wrangler/state/v3/d1 && pnpm db:migrate:local && pnpm db:seed:local",
+    "db:migrate:remote": "wrangler d1 migrations apply shuttle-db --remote",
+    "db:seed:remote": "wrangler d1 execute shuttle-db --remote --file=seed.sql",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

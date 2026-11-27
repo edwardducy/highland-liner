@@ -9,9 +9,7 @@
     {
       "binding": "DB",
       "database_name": "shuttle-db",
-      // Placeholder: local dev doesn't need a real ID.
-      // Replace with the output of `wrangler d1 create shuttle-db` before deploying.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d66fa89c-cd5f-4eb8-87cd-b31e7d35d0e3",
       "migrations_dir": "migrations"
     }
   ],
