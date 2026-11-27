@@ -2,7 +2,8 @@ import { and, asc, eq, gt, inArray, isNull, lte, sql, type SQL } from "drizzle-o
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { BookingLookupResponse } from "@shuttle/shared";
-import { bookings, bus_classes, buses, routes, stops, tickets, trips } from "../db/tables";
+import { bookings, bus_classes, buses, route_stops, routes, stops, tickets, trips } from "../db/tables";
+import { addMinutes, addMinutesOrNull } from "../db/time";
 
 type NewBooking = typeof bookings.$inferInsert;
 type NewTicket = Omit<typeof tickets.$inferInsert, "booking_id">;
@@ -58,6 +59,8 @@ export async function findBookingByReferenceAndEmail(
   const drizzleDb = drizzle(database);
   const fromStop = alias(stops, "from_stop");
   const toStop = alias(stops, "to_stop");
+  const fromRouteStop = alias(route_stops, "from_route_stop");
+  const toRouteStop = alias(route_stops, "to_route_stop");
 
   const booking = await drizzleDb
     .select({
@@ -73,10 +76,10 @@ export async function findBookingByReferenceAndEmail(
         plate_number: buses.plate_number,
         status: trips.status,
         remarks: trips.remarks,
-        scheduled_departure_at: trips.scheduled_departure_at,
-        scheduled_arrival_at: trips.scheduled_arrival_at,
-        estimated_departure_at: trips.estimated_departure_at,
-        estimated_arrival_at: trips.estimated_arrival_at,
+        scheduled_departure_at: addMinutes(trips.scheduled_departure_at, fromRouteStop.minutes_from_start),
+        scheduled_arrival_at: addMinutes(trips.scheduled_departure_at, toRouteStop.minutes_from_start),
+        estimated_departure_at: addMinutesOrNull(trips.estimated_departure_at, fromRouteStop.minutes_from_start),
+        estimated_arrival_at: addMinutesOrNull(trips.estimated_departure_at, toRouteStop.minutes_from_start),
       },
     })
     .from(bookings)
@@ -86,6 +89,11 @@ export async function findBookingByReferenceAndEmail(
     .innerJoin(bus_classes, eq(bus_classes.id, buses.bus_class_id))
     .innerJoin(fromStop, eq(fromStop.id, bookings.from_stop_id))
     .innerJoin(toStop, eq(toStop.id, bookings.to_stop_id))
+    .innerJoin(
+      fromRouteStop,
+      and(eq(fromRouteStop.route_id, trips.route_id), eq(fromRouteStop.stop_id, bookings.from_stop_id)),
+    )
+    .innerJoin(toRouteStop, and(eq(toRouteStop.route_id, trips.route_id), eq(toRouteStop.stop_id, bookings.to_stop_id)))
     .where(matchesReferenceAndEmail(lookup))
     .get();
 

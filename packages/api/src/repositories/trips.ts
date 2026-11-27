@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { TripSearchResult } from "@shuttle/shared";
 import { bus_classes, buses, fares, route_stops, routes, tickets, trip_events, trips } from "../db/tables";
+import { addMinutes, addMinutesOrNull } from "../db/time";
 
 type TripSearchFilters = {
   fromStopId: number;
@@ -28,6 +29,7 @@ export async function searchTrips(
   const fromStop = alias(route_stops, "from_stop");
   const toStop = alias(route_stops, "to_stop");
   const seatsTaken = drizzleDb.$count(tickets, and(eq(tickets.trip_id, trips.id), isNull(tickets.voided_at)));
+  const departureAt = addMinutes(trips.scheduled_departure_at, fromStop.minutes_from_start);
 
   return drizzleDb
     .select({
@@ -35,10 +37,10 @@ export async function searchTrips(
       route_name: routes.name,
       bus_class_name: bus_classes.name,
       plate_number: buses.plate_number,
-      scheduled_departure_at: trips.scheduled_departure_at,
-      scheduled_arrival_at: trips.scheduled_arrival_at,
-      estimated_departure_at: trips.estimated_departure_at,
-      estimated_arrival_at: trips.estimated_arrival_at,
+      scheduled_departure_at: departureAt,
+      scheduled_arrival_at: addMinutes(trips.scheduled_departure_at, toStop.minutes_from_start),
+      estimated_departure_at: addMinutesOrNull(trips.estimated_departure_at, fromStop.minutes_from_start),
+      estimated_arrival_at: addMinutesOrNull(trips.estimated_departure_at, toStop.minutes_from_start),
       remarks: trips.remarks,
       status: trips.status,
       price_centavos: fares.price_centavos,
@@ -62,11 +64,11 @@ export async function searchTrips(
     .where(
       and(
         lt(fromStop.stop_sequence, toStop.stop_sequence),
-        gte(trips.scheduled_departure_at, dayStart),
-        lt(trips.scheduled_departure_at, dayEnd),
+        gte(departureAt, dayStart),
+        lt(departureAt, dayEnd),
       ),
     )
-    .orderBy(asc(trips.scheduled_departure_at), asc(trips.id));
+    .orderBy(asc(departureAt), asc(trips.id));
 }
 
 export async function findSeatCountByTripId(database: D1Database, tripId: number): Promise<number | undefined> {
