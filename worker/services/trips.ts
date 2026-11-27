@@ -1,7 +1,9 @@
+import type { TripSearchResult } from "#shared/schemas";
 import { getPhilippineDate } from "#shared/time";
 import { findActiveTripSchedules } from "../repositories/trip-schedules";
-import { saveMissingTrips } from "../repositories/trips";
+import { saveMissingTrips, searchTrips, type TripSearchFilters } from "../repositories/trips";
 import { addDays, addMinutes, parsePhilippineDateTime, toDatabaseTimestamp } from "../utils/time";
+import { getPaymentDueAt, isBookingOpen } from "./bookings";
 
 const DAYS_AHEAD = 7;
 
@@ -28,4 +30,20 @@ export async function createUpcomingTrips(database: D1Database, now: number): Pr
   }
 
   return saveMissingTrips(database, newTrips);
+}
+
+export async function getTripSearchResults(
+  database: D1Database,
+  filters: TripSearchFilters,
+): Promise<TripSearchResult[]> {
+  const rows = await searchTrips(database, filters);
+  const paymentDueAt = getPaymentDueAt(Date.now());
+
+  return rows.map(({ trip_departure_at, departed_at, ...trip }) => ({
+    ...trip,
+    is_booking_open: isBookingOpen(
+      { status: trip.status, departed_at, scheduled_departure_at: trip_departure_at },
+      paymentDueAt,
+    ),
+  }));
 }

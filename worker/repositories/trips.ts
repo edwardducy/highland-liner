@@ -14,7 +14,7 @@ import {
 } from "../db/tables";
 import { addMinutesSql, addMinutesSqlOrNull } from "../db/time";
 
-type TripSearchFilters = {
+export type TripSearchFilters = {
   fromStopId: number;
   toStopId: number;
   dayStart: string;
@@ -22,6 +22,11 @@ type TripSearchFilters = {
 };
 
 type NewTrip = typeof trips.$inferInsert;
+
+type TripSearchRow = Omit<TripSearchResult, "is_booking_open"> & {
+  trip_departure_at: string;
+  departed_at: string | null;
+};
 
 type TripForBooking = {
   route_id: number;
@@ -35,7 +40,7 @@ type TripForBooking = {
 export async function searchTrips(
   database: D1Database,
   { fromStopId, toStopId, dayStart, dayEnd }: TripSearchFilters,
-): Promise<TripSearchResult[]> {
+): Promise<TripSearchRow[]> {
   const drizzleDb = drizzle(database);
   const fromStop = alias(route_stops, "from_stop");
   const toStop = alias(route_stops, "to_stop");
@@ -61,6 +66,8 @@ export async function searchTrips(
       status: trips.status,
       price_centavos: fares.price_centavos,
       seats_left: sql<number>`${buses.seat_count} - ${seatsTaken}`,
+      trip_departure_at: scheduledStart,
+      departed_at: trip_events.occurred_at,
     })
     .from(trips)
     .innerJoin(routes, eq(routes.id, trips.route_id))
@@ -80,6 +87,7 @@ export async function searchTrips(
         eq(fares.to_stop_id, toStop.stop_id),
       ),
     )
+    .leftJoin(trip_events, and(eq(trip_events.trip_id, trips.id), eq(trip_events.type, "departed")))
     .where(
       and(
         lt(fromStop.stop_sequence, toStop.stop_sequence),

@@ -3,6 +3,7 @@ import type {
   CreateBookingRequest,
   CreateBookingResponse,
   PassengerType,
+  TripStatus,
 } from "#shared/schemas";
 import {
   type BookingLookup,
@@ -29,6 +30,24 @@ export type BookingError =
   | "seat_not_on_bus"
   | "seat_taken";
 
+type TripBookingState = {
+  status: TripStatus;
+  departed_at: string | null;
+  scheduled_departure_at: string;
+};
+
+export function getPaymentDueAt(now: number): string {
+  return toDatabaseTimestamp(now + PAYMENT_WINDOW_MS);
+}
+
+export function isBookingOpen(trip: TripBookingState, paymentDueAt: string): boolean {
+  return (
+    trip.status === "scheduled" &&
+    trip.departed_at === null &&
+    trip.scheduled_departure_at > paymentDueAt
+  );
+}
+
 type CreateBookingResult =
   | { ok: true; booking: CreateBookingResponse }
   | { ok: false; error: BookingError };
@@ -50,14 +69,9 @@ export async function createBooking(
     return { ok: false, error: "stop_not_found" };
   }
 
-  const paymentDueAt = toDatabaseTimestamp(Date.now() + PAYMENT_WINDOW_MS);
+  const paymentDueAt = getPaymentDueAt(Date.now());
 
-  const isBookingOpen =
-    trip.status === "scheduled" &&
-    trip.departed_at === null &&
-    trip.scheduled_departure_at > paymentDueAt;
-
-  if (!isBookingOpen) {
+  if (!isBookingOpen(trip, paymentDueAt)) {
     return { ok: false, error: "booking_closed" };
   }
 

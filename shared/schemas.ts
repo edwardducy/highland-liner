@@ -50,6 +50,7 @@ export const TripSearchResultSchema = z.object({
   status: TripStatusSchema,
   price_centavos: z.number().int(),
   seats_left: z.number().int(),
+  is_booking_open: z.boolean(),
 });
 export type TripSearchResult = z.infer<typeof TripSearchResultSchema>;
 

@@ -8,7 +8,8 @@ import {
 import { validate } from "../middleware/validate";
 import { findStopIdBySlug } from "../repositories/stops";
 import { findTakenSeatsByTripId } from "../repositories/tickets";
-import { findSeatCountByTripId, searchTrips } from "../repositories/trips";
+import { findSeatCountByTripId } from "../repositories/trips";
+import { getTripSearchResults } from "../services/trips";
 import { getStartAndEndOfDay } from "../utils/time";
 
 const tripRouter = new Hono<{ Bindings: Env }>()
@@ -24,7 +25,7 @@ const tripRouter = new Hono<{ Bindings: Env }>()
 
     const { dayStart, dayEnd } = getStartAndEndOfDay(date);
 
-    const trips = await searchTrips(context.env.DB, {
+    const trips = await getTripSearchResults(context.env.DB, {
       fromStopId,
       toStopId,
       dayStart,
