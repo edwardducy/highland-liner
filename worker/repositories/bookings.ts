@@ -1,6 +1,7 @@
 import { and, asc, eq, gt, inArray, isNull, lte, type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
+import { sumTicketPrices } from "#shared/prices";
 import type { BookingLookupResponse } from "#shared/schemas";
 import {
   bookings,
@@ -13,7 +14,6 @@ import {
   trips,
 } from "../db/tables";
 import { addMinutesSql, addMinutesSqlOrNull } from "../db/time";
-import { sumTicketPrices } from "../utils/prices";
 
 type NewBooking = typeof bookings.$inferInsert;
 type NewTicket = Omit<typeof tickets.$inferInsert, "booking_id">;

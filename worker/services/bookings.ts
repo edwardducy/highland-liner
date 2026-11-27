@@ -1,8 +1,8 @@
+import { getTicketPrice, sumTicketPrices } from "#shared/prices";
 import type {
   BookingPaymentResponse,
   CreateBookingRequest,
   CreateBookingResponse,
-  PassengerType,
   TripStatus,
 } from "#shared/schemas";
 import {
@@ -14,12 +14,10 @@ import {
 import { findFarePrice } from "../repositories/fares";
 import { findStopIdBySlug } from "../repositories/stops";
 import { findTripById } from "../repositories/trips";
-import { sumTicketPrices } from "../utils/prices";
 import { generateBookingReference } from "../utils/reference";
 import { toDatabaseTimestamp } from "../utils/time";
 
 const PAYMENT_WINDOW_MS = 15 * 60 * 1000;
-const DISCOUNT_PERCENT = 20;
 const MAX_REFERENCE_ATTEMPTS = 3;
 
 export type BookingError =
@@ -174,12 +172,4 @@ export async function payBooking(
   }
 
   return { ok: false, error: "payment_expired" };
-}
-
-function getTicketPrice(farePrice: number, passengerType: PassengerType): number {
-  if (passengerType === "regular") {
-    return farePrice;
-  }
-
-  return Math.round((farePrice * (100 - DISCOUNT_PERCENT)) / 100);
 }
