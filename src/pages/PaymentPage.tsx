@@ -7,6 +7,7 @@ import { BookingSummary } from "../components/BookingSummary";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { PageMessage } from "../components/PageMessage";
+import { PageTitle } from "../components/PageTitle";
 import { useCurrentTime } from "../hooks/useCurrentTime";
 import { usePayBooking } from "../queries/bookings";
 import { formatCountdown } from "../utils/dates";
@@ -26,9 +27,12 @@ const FEW_MINUTES_LEFT_MS = 2 * 60 * 1000;
 
 export function PaymentPage() {
   return (
-    <BookingLoader>
-      {(booking, contactEmail) => <Payment booking={booking} contactEmail={contactEmail} />}
-    </BookingLoader>
+    <>
+      <PageTitle title="Pay for your booking" />
+      <BookingLoader>
+        {(booking, contactEmail) => <Payment booking={booking} contactEmail={contactEmail} />}
+      </BookingLoader>
+    </>
   );
 }
 
@@ -119,6 +123,10 @@ function Payment({ booking, contactEmail }: PaymentProps) {
             ))}
           </fieldset>
 
+          <p className="text-sm text-slate-600">
+            No booking fees. Tickets can't be refunded, unless we cancel the trip: then you get your
+            money back in full.
+          </p>
           <p className="text-sm text-slate-600">
             This is a demo: no money is charged. Pressing Pay confirms the booking right away.
           </p>

@@ -1,7 +1,7 @@
-INSERT INTO stops (id, slug, name, city, province, latitude, longitude) VALUES
-  (1, 'cubao',       'Cubao Terminal',  'Quezon City', 'Metro Manila', 14.6191, 121.0560),
-  (2, 'tarlac-exit', 'Tarlac Exit',     'Tarlac City', 'Tarlac',       15.4755, 120.5963),
-  (3, 'baguio',      'Baguio Terminal', 'Baguio',      'Benguet',      16.4023, 120.5960);
+INSERT INTO stops (id, slug, name, city, province, address, latitude, longitude) VALUES
+  (1, 'cubao',       'Cubao Terminal',  'Quezon City', 'Metro Manila', 'EDSA corner New York Avenue, Cubao, Quezon City', 14.6191, 121.0560),
+  (2, 'tarlac-exit', 'Tarlac Exit',     'Tarlac City', 'Tarlac',       'Bus stop at the SCTEX Tarlac Exit, Tarlac City',  15.4755, 120.5963),
+  (3, 'baguio',      'Baguio Terminal', 'Baguio',      'Benguet',      'Governor Pack Road, Baguio City',                 16.4023, 120.5960);
 
 INSERT INTO routes (id, name) VALUES
   (1, 'Cubao – Baguio'),

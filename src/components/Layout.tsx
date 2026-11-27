@@ -1,5 +1,5 @@
 import { Bus } from "lucide-react";
-import { Link, Outlet } from "react-router";
+import { Link, Outlet, ScrollRestoration } from "react-router";
 
 export function Layout() {
   return (
@@ -23,6 +23,7 @@ export function Layout() {
       <main className="flex-1">
         <Outlet />
       </main>
+      <ScrollRestoration />
 
       <footer className="border-t border-slate-200 bg-white">
         <p className="mx-auto max-w-2xl px-4 py-6 text-sm text-slate-600">

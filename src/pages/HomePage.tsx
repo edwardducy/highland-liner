@@ -5,6 +5,7 @@ import { getPhilippineDate } from "#shared/time";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Field, inputClassName } from "../components/Field";
+import { PageTitle } from "../components/PageTitle";
 import { useStops } from "../queries/stops";
 import { formatDateInWords } from "../utils/dates";
 
@@ -69,6 +70,7 @@ export function HomePage() {
 
   return (
     <div>
+      <PageTitle title="Book provincial bus tickets" />
       <section className="bg-gradient-to-br from-brand-700 to-brand-900 pt-8 pb-20 text-white">
         <div className="mx-auto max-w-2xl px-4">
           <h1 className="text-3xl font-bold">Where are you going?</h1>

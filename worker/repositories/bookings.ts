@@ -92,8 +92,18 @@ export async function findBookingByReferenceAndEmail(
       reference: bookings.reference,
       status: bookings.status,
       payment_due_at: bookings.payment_due_at,
-      from_stop_name: fromStop.name,
-      to_stop_name: toStop.name,
+      from_stop: {
+        name: fromStop.name,
+        address: fromStop.address,
+        latitude: fromStop.latitude,
+        longitude: fromStop.longitude,
+      },
+      to_stop: {
+        name: toStop.name,
+        address: toStop.address,
+        latitude: toStop.latitude,
+        longitude: toStop.longitude,
+      },
       trip: {
         id: trips.id,
         route_name: routes.name,

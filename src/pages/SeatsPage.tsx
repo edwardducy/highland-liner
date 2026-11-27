@@ -15,6 +15,7 @@ import { client } from "../api";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Field, inputClassName } from "../components/Field";
+import { PageTitle } from "../components/PageTitle";
 import { SeatMap } from "../components/SeatMap";
 import { useStops } from "../queries/stops";
 import { useTripDetails, useTripSeats } from "../queries/trips";
@@ -52,11 +53,14 @@ export function SeatsPage() {
   }
 
   return (
-    <SeatSelection
-      tripId={tripParams.data.tripId}
-      from={stopsQuery.data.from}
-      to={stopsQuery.data.to}
-    />
+    <>
+      <PageTitle title="Choose your seats" />
+      <SeatSelection
+        tripId={tripParams.data.tripId}
+        from={stopsQuery.data.from}
+        to={stopsQuery.data.to}
+      />
+    </>
   );
 }
 
@@ -390,6 +394,10 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
             </p>
             <p className="text-sm text-slate-600">
               You'll have 15 minutes to pay after this step. Your seats are held until then.
+            </p>
+            <p className="text-sm text-slate-600">
+              No booking fees. Tickets can't be refunded, unless we cancel the trip: then you get
+              your money back in full.
             </p>
             {submitError !== null && (
               <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">

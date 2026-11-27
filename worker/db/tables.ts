@@ -10,6 +10,7 @@ export const stops = sqliteTable("stops", {
   name: text().notNull(),
   city: text().notNull(),
   province: text().notNull(),
+  address: text().notNull().default(""),
   latitude: real().notNull(),
   longitude: real().notNull(),
 });

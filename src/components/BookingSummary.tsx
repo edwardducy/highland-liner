@@ -19,10 +19,10 @@ export function BookingSummary({ booking, totalLabel }: BookingSummaryProps) {
       <div>
         <p className="text-sm text-slate-600">{departureDate}</p>
         <p className="text-xl font-bold">
-          {formatTime(trip.scheduled_departure_at)} {booking.from_stop_name}
+          {formatTime(trip.scheduled_departure_at)} {booking.from_stop.name}
         </p>
         <p className="text-slate-700">
-          Arrives {formatTime(trip.scheduled_arrival_at)} {booking.to_stop_name}
+          Arrives {formatTime(trip.scheduled_arrival_at)} {booking.to_stop.name}
           {arrivalDate !== departureDate && `, ${arrivalDate}`}
         </p>
         <p className="mt-1 text-sm text-slate-600">

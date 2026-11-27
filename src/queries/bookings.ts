@@ -1,15 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BookingLookupResponse } from "#shared/schemas";
 import { client } from "../api";
 
 export class BookingNotFoundError extends Error {}
 
-export function useBooking(reference: string, contactEmail: string) {
-  return useQuery({
+export function bookingQueryOptions(reference: string, contactEmail: string) {
+  return queryOptions({
     queryKey: ["booking", reference, contactEmail],
     queryFn: () => fetchBooking(reference, contactEmail),
     retry: 1,
   });
+}
+
+export function useBooking(reference: string, contactEmail: string) {
+  return useQuery(bookingQueryOptions(reference, contactEmail));
 }
 
 async function fetchBooking(

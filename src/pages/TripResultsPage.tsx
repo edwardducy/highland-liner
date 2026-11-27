@@ -4,6 +4,7 @@ import { type TripSearchQuery, TripSearchQuerySchema } from "#shared/schemas";
 import { getPhilippineDate } from "#shared/time";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { PageTitle } from "../components/PageTitle";
 import { TripCard } from "../components/TripCard";
 import { useStops } from "../queries/stops";
 import { useTripSearch } from "../queries/trips";
@@ -57,6 +58,7 @@ function TripResults({ search }: { search: TripSearchQuery }) {
 
   return (
     <div>
+      <PageTitle title={`${fromName} to ${toName}`} />
       <section className="bg-gradient-to-br from-brand-700 to-brand-900 pt-6 pb-6 text-white">
         <div className="mx-auto flex max-w-2xl items-start justify-between gap-3 px-4">
           <div>

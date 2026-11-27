@@ -1,10 +1,11 @@
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, MapPin } from "lucide-react";
 import { Link } from "react-router";
-import type { BookingLookupResponse } from "#shared/schemas";
+import type { BookingLookupResponse, BookingStop } from "#shared/schemas";
 import { BookingLoader, type BookingPageState } from "../components/BookingLoader";
 import { BookingSummary } from "../components/BookingSummary";
 import { Card } from "../components/Card";
 import { PageMessage } from "../components/PageMessage";
+import { PageTitle } from "../components/PageTitle";
 import { useCurrentTime } from "../hooks/useCurrentTime";
 import { formatTime } from "../utils/dates";
 
@@ -13,9 +14,12 @@ const MINUTE_MS = 60 * 1000;
 
 export function TicketPage() {
   return (
-    <BookingLoader>
-      {(booking, contactEmail) => <Ticket booking={booking} contactEmail={contactEmail} />}
-    </BookingLoader>
+    <>
+      <PageTitle title="Your ticket" />
+      <BookingLoader>
+        {(booking, contactEmail) => <Ticket booking={booking} contactEmail={contactEmail} />}
+      </BookingLoader>
+    </>
   );
 }
 
@@ -99,6 +103,7 @@ function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
           <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">
             <p className="font-semibold">This trip is cancelled. Don't go to the terminal.</p>
             {trip.remarks !== null && <p>{trip.remarks}</p>}
+            <p className="mt-1 text-sm">You'll get your money back in full.</p>
           </div>
         )}
 
@@ -112,23 +117,43 @@ function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
         )}
 
         {!isCancelled && (
-          <Card>
+          <Card className="flex flex-col gap-2">
             <p className="font-semibold">
-              Be at {booking.from_stop_name} by {formatTime(new Date(beThereByMs).toISOString())}
+              Be at {booking.from_stop.name} by {formatTime(new Date(beThereByMs).toISOString())}
             </p>
             <p className="text-sm text-slate-600">
               That's {ARRIVE_EARLY_MINUTES} minutes before departure. Bring a valid ID for any
               discounted fare.
             </p>
+            <p className="flex items-start gap-2 text-sm text-slate-700">
+              <MapPin size={18} className="shrink-0 text-brand-700" aria-hidden="true" />
+              {booking.from_stop.address}
+            </p>
+            <a
+              href={getMapLink(booking.from_stop)}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-semibold text-brand-700 underline"
+            >
+              Open in Google Maps
+            </a>
           </Card>
         )}
 
         <BookingSummary booking={booking} totalLabel="Total paid" />
 
         <p className="text-sm text-slate-600">
-          To open this ticket again, use Find my booking with {booking.reference} and your email.
+          To open this ticket again, use{" "}
+          <Link to="/find-booking" className="font-semibold text-brand-700 underline">
+            Find my booking
+          </Link>{" "}
+          with {booking.reference} and your email.
         </p>
       </div>
     </div>
   );
+}
+
+function getMapLink(stop: BookingStop): string {
+  return `https://www.google.com/maps/search/?api=1&query=${stop.latitude},${stop.longitude}`;
 }

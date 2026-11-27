@@ -160,13 +160,21 @@ export const BookingContactSchema = z.object({
   contact_email: z.email(),
 });
 
+const BookingStopSchema = z.object({
+  name: z.string(),
+  address: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+});
+export type BookingStop = z.infer<typeof BookingStopSchema>;
+
 export const BookingLookupResponseSchema = z.object({
   reference: z.string(),
   status: z.enum(BOOKING_STATUSES),
   payment_due_at: z.string(),
   total_centavos: z.number().int(),
-  from_stop_name: z.string(),
-  to_stop_name: z.string(),
+  from_stop: BookingStopSchema,
+  to_stop: BookingStopSchema,
   trip: z.object({
     id: z.number().int(),
     route_name: z.string(),
