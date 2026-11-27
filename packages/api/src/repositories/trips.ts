@@ -11,6 +11,15 @@ type TripSearchFilters = {
   dayEnd: string;
 };
 
+type TripForBooking = {
+  route_id: number;
+  bus_class_id: number;
+  seat_count: number;
+  status: "scheduled" | "cancelled";
+  scheduled_departure_at: string;
+  departed_at: string | null;
+};
+
 export async function searchTrips(
   database: D1Database,
   { fromStopId, toStopId, dayStart, dayEnd }: TripSearchFilters,
@@ -71,7 +80,7 @@ export async function findSeatCountByTripId(database: D1Database, tripId: number
   return bus?.seat_count;
 }
 
-export async function findTripById(database: D1Database, tripId: number) {
+export async function findTripById(database: D1Database, tripId: number): Promise<TripForBooking | undefined> {
   return drizzle(database)
     .select({
       route_id: trips.route_id,

@@ -18,10 +18,9 @@ export type BookingError =
   | "seat_not_on_bus"
   | "seat_taken";
 
-export async function createBooking(
-  database: D1Database,
-  request: BookingRequest,
-): Promise<{ ok: true; booking: BookingResponse } | { ok: false; error: BookingError }> {
+type CreateBookingResult = { ok: true; booking: BookingResponse } | { ok: false; error: BookingError };
+
+export async function createBooking(database: D1Database, request: BookingRequest): Promise<CreateBookingResult> {
   const trip = await findTripById(database, request.trip_id);
 
   if (trip === undefined) {
