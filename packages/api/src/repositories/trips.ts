@@ -12,6 +12,8 @@ type TripSearchFilters = {
   dayEnd: string;
 };
 
+type NewTrip = typeof trips.$inferInsert;
+
 type TripForBooking = {
   route_id: number;
   bus_class_id: number;
@@ -97,4 +99,25 @@ export async function findTripById(database: D1Database, tripId: number): Promis
     .leftJoin(trip_events, and(eq(trip_events.trip_id, trips.id), eq(trip_events.type, "departed")))
     .where(eq(trips.id, tripId))
     .get();
+}
+
+export async function saveMissingTrips(database: D1Database, newTrips: NewTrip[]): Promise<number> {
+  if (newTrips.length === 0) {
+    return 0;
+  }
+
+  const drizzleDb = drizzle(database);
+  const [firstTrip, ...otherTrips] = newTrips.map((trip) =>
+    drizzleDb.insert(trips).values(trip).onConflictDoNothing().returning({ id: trips.id }),
+  );
+
+  const results = await drizzleDb.batch([firstTrip, ...otherTrips]);
+
+  let createdCount = 0;
+
+  for (const createdTrips of results) {
+    createdCount += createdTrips.length;
+  }
+
+  return createdCount;
 }

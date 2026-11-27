@@ -5,6 +5,7 @@ import { expireOverdueBookings } from "./repositories/bookings";
 import bookingRouter from "./routers/bookings";
 import stopRouter from "./routers/stops";
 import tripRouter from "./routers/trips";
+import { createUpcomingTrips } from "./services/trips";
 import { toDatabaseTimestamp } from "./utils/time";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -30,12 +31,25 @@ app.onError((error, context) => {
   return context.json({ error: "Something went wrong" }, 500);
 });
 
-async function scheduled(controller: ScheduledController, env: Env): Promise<void> {
-  const now = toDatabaseTimestamp(controller.scheduledTime);
-  const expiredCount = await expireOverdueBookings(env.DB, now);
+const EVERY_MINUTE = "* * * * *";
+const DAILY_AT_PHILIPPINE_MIDNIGHT = "0 16 * * *";
 
-  if (expiredCount > 0) {
-    console.log(`Expired bookings: ${expiredCount}`);
+async function scheduled(controller: ScheduledController, env: Env): Promise<void> {
+  if (controller.cron === EVERY_MINUTE) {
+    const now = toDatabaseTimestamp(controller.scheduledTime);
+    const expiredCount = await expireOverdueBookings(env.DB, now);
+
+    if (expiredCount > 0) {
+      console.log(`Expired bookings: ${expiredCount}`);
+    }
+  }
+
+  if (controller.cron === DAILY_AT_PHILIPPINE_MIDNIGHT) {
+    const createdCount = await createUpcomingTrips(env.DB, controller.scheduledTime);
+
+    if (createdCount > 0) {
+      console.log(`Created trips: ${createdCount}`);
+    }
   }
 }
 
