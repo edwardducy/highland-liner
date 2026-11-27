@@ -1,9 +1,16 @@
-import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, lte, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { bookings, tickets } from "../db/tables";
+import { alias } from "drizzle-orm/sqlite-core";
+import type { BookingLookupResponse } from "@shuttle/shared";
+import { bookings, bus_classes, buses, routes, stops, tickets, trips } from "../db/tables";
 
 type NewBooking = typeof bookings.$inferInsert;
 type NewTicket = Omit<typeof tickets.$inferInsert, "booking_id">;
+
+export type BookingLookup = {
+  reference: string;
+  contactEmail: string;
+};
 
 export async function saveBooking(
   database: D1Database,
@@ -42,4 +49,81 @@ export async function expireOverdueBookings(database: D1Database, now: string): 
 
   const expiredBookings = results[1];
   return expiredBookings.length;
+}
+
+export async function findBookingByReferenceAndEmail(
+  database: D1Database,
+  lookup: BookingLookup,
+): Promise<BookingLookupResponse | undefined> {
+  const drizzleDb = drizzle(database);
+  const fromStop = alias(stops, "from_stop");
+  const toStop = alias(stops, "to_stop");
+
+  const booking = await drizzleDb
+    .select({
+      reference: bookings.reference,
+      status: bookings.status,
+      payment_due_at: bookings.payment_due_at,
+      from_stop_name: fromStop.name,
+      to_stop_name: toStop.name,
+      trip: {
+        id: trips.id,
+        route_name: routes.name,
+        bus_class_name: bus_classes.name,
+        plate_number: buses.plate_number,
+        status: trips.status,
+        remarks: trips.remarks,
+        scheduled_departure_at: trips.scheduled_departure_at,
+        scheduled_arrival_at: trips.scheduled_arrival_at,
+        estimated_departure_at: trips.estimated_departure_at,
+        estimated_arrival_at: trips.estimated_arrival_at,
+      },
+    })
+    .from(bookings)
+    .innerJoin(trips, eq(trips.id, bookings.trip_id))
+    .innerJoin(routes, eq(routes.id, trips.route_id))
+    .innerJoin(buses, eq(buses.id, trips.bus_id))
+    .innerJoin(bus_classes, eq(bus_classes.id, buses.bus_class_id))
+    .innerJoin(fromStop, eq(fromStop.id, bookings.from_stop_id))
+    .innerJoin(toStop, eq(toStop.id, bookings.to_stop_id))
+    .where(matchesReferenceAndEmail(lookup))
+    .get();
+
+  if (booking === undefined) {
+    return undefined;
+  }
+
+  const bookingTickets = await drizzleDb
+    .select({
+      seat_number: tickets.seat_number,
+      passenger_name: tickets.passenger_name,
+      passenger_type: tickets.passenger_type,
+      price_centavos: tickets.price_centavos,
+    })
+    .from(tickets)
+    .innerJoin(bookings, eq(bookings.id, tickets.booking_id))
+    .where(eq(bookings.reference, lookup.reference))
+    .orderBy(asc(tickets.seat_number));
+
+  let totalCentavos = 0;
+
+  for (const ticket of bookingTickets) {
+    totalCentavos += ticket.price_centavos;
+  }
+
+  return { ...booking, total_centavos: totalCentavos, tickets: bookingTickets };
+}
+
+export async function confirmBooking(database: D1Database, lookup: BookingLookup, now: string): Promise<boolean> {
+  const confirmedBookings = await drizzle(database)
+    .update(bookings)
+    .set({ status: "confirmed" })
+    .where(and(matchesReferenceAndEmail(lookup), eq(bookings.status, "pending_payment"), gt(bookings.payment_due_at, now)))
+    .returning({ id: bookings.id });
+
+  return confirmedBookings.length > 0;
+}
+
+function matchesReferenceAndEmail({ reference, contactEmail }: BookingLookup): SQL | undefined {
+  return and(eq(bookings.reference, reference), eq(sql`lower(${bookings.contact_email})`, contactEmail.toLowerCase()));
 }

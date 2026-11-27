@@ -105,3 +105,51 @@ export const BookingResponseSchema = z.object({
   total_centavos: z.number().int(),
 });
 export type BookingResponse = z.infer<typeof BookingResponseSchema>;
+
+export const BookingReferenceParamsSchema = z.object({
+  reference: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^SHT-[0-9A-HJKMNP-TV-Z]{5}$/, "Use the format SHT-XXXXX"),
+});
+
+export const BookingContactSchema = z.object({
+  contact_email: z.email(),
+});
+
+export const BookingLookupResponseSchema = z.object({
+  reference: z.string(),
+  status: z.enum(["pending_payment", "confirmed", "expired", "cancelled"]),
+  payment_due_at: z.string(),
+  total_centavos: z.number().int(),
+  from_stop_name: z.string(),
+  to_stop_name: z.string(),
+  trip: z.object({
+    id: z.number().int(),
+    route_name: z.string(),
+    bus_class_name: z.string(),
+    plate_number: z.string(),
+    status: z.enum(["scheduled", "cancelled"]),
+    remarks: z.string().nullable(),
+    scheduled_departure_at: z.string(),
+    scheduled_arrival_at: z.string(),
+    estimated_departure_at: z.string().nullable(),
+    estimated_arrival_at: z.string().nullable(),
+  }),
+  tickets: z.array(
+    z.object({
+      seat_number: z.number().int(),
+      passenger_name: z.string(),
+      passenger_type: PassengerTypeSchema,
+      price_centavos: z.number().int(),
+    }),
+  ),
+});
+export type BookingLookupResponse = z.infer<typeof BookingLookupResponseSchema>;
+
+export const BookingPaymentResponseSchema = z.object({
+  reference: z.string(),
+  status: z.literal("confirmed"),
+});
+export type BookingPaymentResponse = z.infer<typeof BookingPaymentResponseSchema>;

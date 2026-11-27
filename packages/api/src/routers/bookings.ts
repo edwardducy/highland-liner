@@ -1,8 +1,16 @@
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { BookingRequestSchema, type BookingResponse } from "@shuttle/shared";
+import {
+  BookingContactSchema,
+  BookingReferenceParamsSchema,
+  BookingRequestSchema,
+  type BookingLookupResponse,
+  type BookingPaymentResponse,
+  type BookingResponse,
+} from "@shuttle/shared";
 import { validate } from "../middleware/validate";
-import { createBooking, type BookingError } from "../services/bookings";
+import { findBookingByReferenceAndEmail } from "../repositories/bookings";
+import { createBooking, payBooking, type BookingError, type PaymentError } from "../services/bookings";
 
 const BOOKING_ERRORS: Record<BookingError, { status: ContentfulStatusCode; message: string }> = {
   trip_not_found: { status: 404, message: "Trip not found" },
@@ -11,6 +19,13 @@ const BOOKING_ERRORS: Record<BookingError, { status: ContentfulStatusCode; messa
   route_not_sold: { status: 409, message: "This trip does not travel between these stops" },
   seat_not_on_bus: { status: 409, message: "Seat does not exist on this bus" },
   seat_taken: { status: 409, message: "Seat is already taken" },
+};
+
+const PAYMENT_ERRORS: Record<PaymentError, { status: ContentfulStatusCode; message: string }> = {
+  booking_not_found: { status: 404, message: "Booking not found" },
+  already_paid: { status: 409, message: "Booking is already paid" },
+  booking_cancelled: { status: 409, message: "Booking is cancelled" },
+  payment_expired: { status: 409, message: "Payment time has run out" },
 };
 
 const bookingRouter = new Hono<{ Bindings: Env }>();
@@ -26,5 +41,44 @@ bookingRouter.post("/", validate("json", BookingRequestSchema), async (context) 
   const responseBody: BookingResponse = result.booking;
   return context.json(responseBody, 201);
 });
+
+bookingRouter.get(
+  "/:reference",
+  validate("param", BookingReferenceParamsSchema),
+  validate("query", BookingContactSchema),
+  async (context) => {
+    const { reference } = context.req.valid("param");
+    const { contact_email } = context.req.valid("query");
+
+    const booking = await findBookingByReferenceAndEmail(context.env.DB, { reference, contactEmail: contact_email });
+
+    if (booking === undefined) {
+      return context.json({ error: "Booking not found" }, 404);
+    }
+
+    const responseBody: BookingLookupResponse = booking;
+    return context.json(responseBody);
+  },
+);
+
+bookingRouter.post(
+  "/:reference/payment",
+  validate("param", BookingReferenceParamsSchema),
+  validate("json", BookingContactSchema),
+  async (context) => {
+    const { reference } = context.req.valid("param");
+    const { contact_email } = context.req.valid("json");
+
+    const result = await payBooking(context.env.DB, { reference, contactEmail: contact_email });
+
+    if (!result.ok) {
+      const { status, message } = PAYMENT_ERRORS[result.error];
+      return context.json({ error: message }, status);
+    }
+
+    const responseBody: BookingPaymentResponse = result.booking;
+    return context.json(responseBody);
+  },
+);
 
 export default bookingRouter;

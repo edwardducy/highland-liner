@@ -1,5 +1,5 @@
-import type { BookingRequest, BookingResponse, PassengerType } from "@shuttle/shared";
-import { saveBooking } from "../repositories/bookings";
+import type { BookingPaymentResponse, BookingRequest, BookingResponse, PassengerType } from "@shuttle/shared";
+import { confirmBooking, findBookingByReferenceAndEmail, saveBooking, type BookingLookup } from "../repositories/bookings";
 import { findFarePrice } from "../repositories/fares";
 import { findStopIdBySlug } from "../repositories/stops";
 import { findTripById } from "../repositories/trips";
@@ -100,6 +100,35 @@ export async function createBooking(database: D1Database, request: BookingReques
   }
 
   throw new Error("Could not create a unique booking reference");
+}
+
+export type PaymentError = "booking_not_found" | "already_paid" | "booking_cancelled" | "payment_expired";
+
+type PayBookingResult = { ok: true; booking: BookingPaymentResponse } | { ok: false; error: PaymentError };
+
+export async function payBooking(database: D1Database, lookup: BookingLookup): Promise<PayBookingResult> {
+  const now = toDatabaseTimestamp(Date.now());
+  const isConfirmed = await confirmBooking(database, lookup, now);
+
+  if (isConfirmed) {
+    return { ok: true, booking: { reference: lookup.reference, status: "confirmed" } };
+  }
+
+  const booking = await findBookingByReferenceAndEmail(database, lookup);
+
+  if (booking === undefined) {
+    return { ok: false, error: "booking_not_found" };
+  }
+
+  if (booking.status === "confirmed") {
+    return { ok: false, error: "already_paid" };
+  }
+
+  if (booking.status === "cancelled") {
+    return { ok: false, error: "booking_cancelled" };
+  }
+
+  return { ok: false, error: "payment_expired" };
 }
 
 function getTicketPrice(farePrice: number, passengerType: PassengerType): number {
