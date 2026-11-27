@@ -41,3 +41,21 @@ export async function findFarePrice(
 
   return fare?.price_centavos;
 }
+
+type FareRow = {
+  route_id: number;
+  from_stop_id: number;
+  to_stop_id: number;
+  price_centavos: number;
+};
+
+export async function findAllFares(database: D1Database): Promise<FareRow[]> {
+  return drizzle(database)
+    .select({
+      route_id: fares.route_id,
+      from_stop_id: fares.from_stop_id,
+      to_stop_id: fares.to_stop_id,
+      price_centavos: fares.price_centavos,
+    })
+    .from(fares);
+}

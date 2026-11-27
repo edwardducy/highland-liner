@@ -1,19 +1,15 @@
 import { ArrowRight, ArrowUpDown, BadgePercent, Search, Ticket, Wallet } from "lucide-react";
 import { type FormEvent, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { getPhilippineDate } from "#shared/time";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Field, inputClassName } from "../components/Field";
 import { PageTitle } from "../components/PageTitle";
+import { useRoutes } from "../queries/routes";
 import { useStops } from "../queries/stops";
-import { getStopName } from "../utils/stops";
-import { formatDateInWords } from "../utils/time";
-
-const POPULAR_ROUTES = [
-  { from: "cubao", to: "baguio" },
-  { from: "baguio", to: "cubao" },
-];
+import { formatPeso } from "../utils/prices";
+import { formatDateInWords, formatDuration, formatScheduleTime } from "../utils/time";
 
 type SearchErrors = {
   from?: string;
@@ -54,12 +50,6 @@ export function HomePage() {
   function swapStops() {
     setFrom(to);
     setTo(from);
-  }
-
-  function choosePopularRoute(route: { from: string; to: string }) {
-    setFrom(route.from);
-    setTo(route.to);
-    setErrors({});
   }
 
   const dateDescription = errors.date === undefined ? "date-hint" : "date-hint date-error";
@@ -163,30 +153,7 @@ export function HomePage() {
 
         <HowItWorks />
 
-        {stops.isSuccess && (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold">Popular routes</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {POPULAR_ROUTES.map((route) => (
-                <li key={`${route.from}-${route.to}`}>
-                  <button
-                    type="button"
-                    onClick={() => choosePopularRoute(route)}
-                    className="flex w-full items-center justify-between gap-2 rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 hover:ring-brand-600 focus-visible:outline-2 focus-visible:outline-brand-600"
-                  >
-                    <span className="font-semibold">
-                      {getStopName(stops.data, route.from)}{" "}
-                      <span className="block text-sm font-normal text-slate-600">
-                        to {getStopName(stops.data, route.to)}
-                      </span>
-                    </span>
-                    <ArrowRight size={20} className="text-brand-700" aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <RoutesAndFares today={today} />
 
         <DiscountNote />
       </div>
@@ -214,6 +181,61 @@ function HowItWorks() {
           Board with your e-ticket
         </li>
       </ol>
+    </section>
+  );
+}
+
+function RoutesAndFares({ today }: { today: string }) {
+  const routes = useRoutes();
+
+  if (!routes.isSuccess || routes.data.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-lg font-bold">Routes and fares</h2>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {routes.data.map((route) => {
+          const searchQuery = new URLSearchParams({
+            from: route.from.slug,
+            to: route.to.slug,
+            date: today,
+          });
+          const departureTimes = route.departure_times.map(formatScheduleTime).join(", ");
+
+          return (
+            <li key={route.id}>
+              <Link
+                to={`/trips?${searchQuery}`}
+                className="flex h-full flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 hover:ring-brand-600 focus-visible:outline-2 focus-visible:outline-brand-600"
+              >
+                <span className="font-semibold">
+                  {route.from.name} to {route.to.name}
+                </span>
+                <span className="text-sm text-slate-600">
+                  {formatDuration(route.duration_minutes)}
+                  {route.stops_along_the_way.length > 0 &&
+                    ` · stops at ${route.stops_along_the_way.join(", ")}`}
+                </span>
+                <span className="text-sm text-slate-600">Daily at {departureTimes}</span>
+                <span className="mt-1 flex items-center justify-between gap-2">
+                  <span>
+                    <span className="text-sm text-slate-600">from </span>
+                    <span className="text-lg font-bold text-brand-700">
+                      {formatPeso(route.lowest_price_centavos)}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-1 text-sm font-semibold text-brand-700">
+                    See today's trips
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

@@ -30,6 +30,10 @@ export function formatTime(timestamp: string): string {
   return TIME.format(new Date(timestamp));
 }
 
+export function formatScheduleTime(time: string): string {
+  return TIME.format(new Date(`2000-01-01T${time}:00+08:00`));
+}
+
 export function formatShortDate(timestamp: string): string {
   return SHORT_DATE.format(new Date(timestamp));
 }

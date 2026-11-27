@@ -106,6 +106,27 @@ export const StopsResponseSchema = z.object({
 });
 export type StopsResponse = z.infer<typeof StopsResponseSchema>;
 
+const RouteEndSchema = z.object({
+  slug: StopSlugSchema,
+  name: z.string(),
+});
+
+export const RouteSummarySchema = z.object({
+  id: z.number().int(),
+  from: RouteEndSchema,
+  to: RouteEndSchema,
+  stops_along_the_way: z.array(z.string()),
+  duration_minutes: z.number().int(),
+  lowest_price_centavos: z.number().int(),
+  departure_times: z.array(z.string()),
+});
+export type RouteSummary = z.infer<typeof RouteSummarySchema>;
+
+export const RoutesResponseSchema = z.object({
+  routes: z.array(RouteSummarySchema),
+});
+export type RoutesResponse = z.infer<typeof RoutesResponseSchema>;
+
 const ContactEmailSchema = z.email("Enter a valid email, like juan@example.com");
 
 const PassengerTypeSchema = z.enum(PASSENGER_TYPES);

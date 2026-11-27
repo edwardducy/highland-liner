@@ -4,6 +4,7 @@ import type { HealthResponse } from "#shared/schemas";
 import { expireOverdueBookings } from "./repositories/bookings";
 import { checkDatabase } from "./repositories/health";
 import bookingRouter from "./routers/bookings";
+import routeRouter from "./routers/routes";
 import stopRouter from "./routers/stops";
 import tripRouter from "./routers/trips";
 import { createUpcomingTrips } from "./services/trips";
@@ -17,6 +18,7 @@ const app = new Hono<{ Bindings: Env }>()
     return context.json(responseBody, 200);
   })
   .route("/bookings", bookingRouter)
+  .route("/routes", routeRouter)
   .route("/stops", stopRouter)
   .route("/trips", tripRouter);
 
