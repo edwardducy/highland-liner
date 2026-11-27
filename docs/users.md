@@ -12,12 +12,12 @@ research, with sources, is in [research/visitors.md](research/visitors.md).
 Everyone rides provincial buses, but the people who book **online** are the ones who already trust
 online services and know how to use them. That's who we design for.
 
-| Who | Example | What they want most |
-| --- | --- | --- |
-| **Going home** | A worker from Tarlac or Ilocos living in Manila, a student at a Baguio university | Speed. They know the route and just want a seat. Often price-sensitive. |
-| **Leisure traveler** | Friends, couples or families going to Baguio for a weekend or holiday | Certainty: a seat, the right terminal, what to expect. |
-| **Booking for someone else** | An adult child booking for their parents | Clear fares and discounts, a ticket they can forward. |
-| **First-timer** | A tourist going to Baguio for the first time, sometimes a foreigner | Explanations: which terminal, how long, which bus class. |
+| Who                          | Example                                                                           | What they want most                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Going home**               | A worker from Tarlac or Ilocos living in Manila, a student at a Baguio university | Speed. They know the route and just want a seat. Often price-sensitive. |
+| **Leisure traveler**         | Friends, couples or families going to Baguio for a weekend or holiday             | Certainty: a seat, the right terminal, what to expect.                  |
+| **Booking for someone else** | An adult child booking for their parents                                          | Clear fares and discounts, a ticket they can forward.                   |
+| **First-timer**              | A tourist going to Baguio for the first time, sometimes a foreigner               | Explanations: which terminal, how long, which bus class.                |
 
 Almost all of them are Filipino: in early 2025, only about 3% of Baguio's visitors were from
 abroad.
@@ -39,14 +39,14 @@ abroad.
 
 ## What worries them
 
-| Worry | Where it comes from |
-| --- | --- |
-| "Will I get a seat?" | Peak trips sell out; online seats are sometimes given away or not honored. |
-| "Will I still have to queue?" | Most sites email a voucher that must be printed and exchanged at a counter. |
-| "Which terminal, and how early?" | Operators have several Manila terminals; advice ranges from 20 to 45 minutes early. |
-| "Will my discount apply?" | Students, seniors and PWDs get 20% off by law, but some sites only sell it at the terminal. |
-| "Is this site real?" | Fake Facebook pages have sold bus tickets that don't exist. |
-| "What if the trip is cancelled?" | Trips get cancelled for typhoons or schedule cuts, often without notice. |
+| Worry                            | Where it comes from                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| "Will I get a seat?"             | Peak trips sell out; online seats are sometimes given away or not honored.                  |
+| "Will I still have to queue?"    | Most sites email a voucher that must be printed and exchanged at a counter.                 |
+| "Which terminal, and how early?" | Operators have several Manila terminals; advice ranges from 20 to 45 minutes early.         |
+| "Will my discount apply?"        | Students, seniors and PWDs get 20% off by law, but some sites only sell it at the terminal. |
+| "Is this site real?"             | Fake Facebook pages have sold bus tickets that don't exist.                                 |
+| "What if the trip is cancelled?" | Trips get cancelled for typhoons or schedule cuts, often without notice.                    |
 
 ## What they've learned to expect
 

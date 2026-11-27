@@ -66,21 +66,21 @@ The third area is **comfort and class confusion**. Premium buses such as Solid N
 
 The table below translates the evidence into UX direction. The "Basis" column marks how strong the support is.
 
-| UX decision | Why | Basis |
-|---|---|---|
-| Live seat counts, "few seats left" and sold-out states with alternative dates and times | Holy Week, Undas and Christmas sell out 2–4 days ahead | Evidence (news) |
-| Round-trip booking as a first-class option | Return-leg surges and return-ticket queues in Baguio | Evidence (news) + inference |
-| QR e-ticket valid for boarding with no exchange or printing, or a guaranteed fast lane | Voucher exchange queues are the most common complaint | Evidence (anecdotal reviews) + inference |
-| One shared inventory for counter and online sales, plus conductor manifests | Online seats taken or not honored | Evidence (anecdotal) + inference |
-| Per-passenger Student/Senior/PWD fare type bookable online, with ID shown at boarding | Statutory 20% discount; Victory Liner sells it only at terminals | Evidence (law, operator site) + inference |
-| GCash, Maya and QR Ph first; OTC cash with a hold deadline; cards last | 50% account ownership; 23% COD; 41% abandon over a missing method | Evidence (BSP, Xendit) + inference |
-| 360px-first, light pages, resumable payment, offline or SMS ticket | 61% mobile, 86% Android, 360×800 top viewport, uneven speeds | Evidence (StatCounter, Ookla) + inference |
-| Separate payer and passenger; no authorization letters | Household accounts, seniors relying on family | Evidence (BSP, PIDS) + inference |
-| Exact terminal, booth, map pin and one arrival rule on every ticket | Multiple "Cubao" terminals; 20 vs 45 minute advice conflicts | Evidence (operator pages) |
-| All fees, refund and rebooking rules shown before payment; self-service rebooking | Non-refundable, 10% one-time rebooking; email- or office-only rebooking elsewhere | Evidence (operator sites) |
-| SMS and email alerts for cancellations and schedule changes | Cancellations without notice; typhoon strandings; 2026 trip consolidation | Evidence (news, policy) + inference |
-| Canonical domain, merchant-named gateway, "we never ask for Padala" notice, public ticket lookup | Fake Facebook bus pages | Evidence (Inquirer) + inference |
-| Senior-friendly basics: 16px+ text, 44–48px targets, pickers, no short timeouts | Low senior digital literacy | Evidence (2021 BSP, PIDS) + inference |
+| UX decision                                                                                      | Why                                                                               | Basis                                     |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- | ----------------------------------------- |
+| Live seat counts, "few seats left" and sold-out states with alternative dates and times          | Holy Week, Undas and Christmas sell out 2–4 days ahead                            | Evidence (news)                           |
+| Round-trip booking as a first-class option                                                       | Return-leg surges and return-ticket queues in Baguio                              | Evidence (news) + inference               |
+| QR e-ticket valid for boarding with no exchange or printing, or a guaranteed fast lane           | Voucher exchange queues are the most common complaint                             | Evidence (anecdotal reviews) + inference  |
+| One shared inventory for counter and online sales, plus conductor manifests                      | Online seats taken or not honored                                                 | Evidence (anecdotal) + inference          |
+| Per-passenger Student/Senior/PWD fare type bookable online, with ID shown at boarding            | Statutory 20% discount; Victory Liner sells it only at terminals                  | Evidence (law, operator site) + inference |
+| GCash, Maya and QR Ph first; OTC cash with a hold deadline; cards last                           | 50% account ownership; 23% COD; 41% abandon over a missing method                 | Evidence (BSP, Xendit) + inference        |
+| 360px-first, light pages, resumable payment, offline or SMS ticket                               | 61% mobile, 86% Android, 360×800 top viewport, uneven speeds                      | Evidence (StatCounter, Ookla) + inference |
+| Separate payer and passenger; no authorization letters                                           | Household accounts, seniors relying on family                                     | Evidence (BSP, PIDS) + inference          |
+| Exact terminal, booth, map pin and one arrival rule on every ticket                              | Multiple "Cubao" terminals; 20 vs 45 minute advice conflicts                      | Evidence (operator pages)                 |
+| All fees, refund and rebooking rules shown before payment; self-service rebooking                | Non-refundable, 10% one-time rebooking; email- or office-only rebooking elsewhere | Evidence (operator sites)                 |
+| SMS and email alerts for cancellations and schedule changes                                      | Cancellations without notice; typhoon strandings; 2026 trip consolidation         | Evidence (news, policy) + inference       |
+| Canonical domain, merchant-named gateway, "we never ask for Padala" notice, public ticket lookup | Fake Facebook bus pages                                                           | Evidence (Inquirer) + inference           |
+| Senior-friendly basics: 16px+ text, 44–48px targets, pickers, no short timeouts                  | Low senior digital literacy                                                       | Evidence (2021 BSP, PIDS) + inference     |
 
 ## What remains unknown
 
