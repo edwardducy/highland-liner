@@ -1,12 +1,7 @@
+import { getPhilippineDate } from "#shared/time";
 import { findActiveTripSchedules } from "../repositories/trip-schedules";
 import { saveMissingTrips } from "../repositories/trips";
-import {
-  addDays,
-  addMinutes,
-  getPhilippineDate,
-  parsePhilippineDateTime,
-  toDatabaseTimestamp,
-} from "../utils/time";
+import { addDays, addMinutes, parsePhilippineDateTime, toDatabaseTimestamp } from "../utils/time";
 
 const DAYS_AHEAD = 7;
 
