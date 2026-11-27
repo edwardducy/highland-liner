@@ -1,4 +1,4 @@
-import type { BookingPaymentResponse, CreateBookingRequest, CreateBookingResponse, PassengerType } from "@shuttle/shared";
+import type { BookingPaymentResponse, CreateBookingRequest, CreateBookingResponse, PassengerType } from "#shared/schemas";
 import { confirmBooking, findBookingByReferenceAndEmail, saveBooking, type BookingLookup } from "../repositories/bookings";
 import { findFarePrice } from "../repositories/fares";
 import { findStopIdBySlug } from "../repositories/stops";

@@ -6,7 +6,7 @@ import {
   type BookingLookupResponse,
   type BookingPaymentResponse,
   type CreateBookingResponse,
-} from "@shuttle/shared";
+} from "#shared/schemas";
 import { rateLimit } from "../middleware/rate-limit";
 import { validate } from "../middleware/validate";
 import { findBookingByReferenceAndEmail } from "../repositories/bookings";

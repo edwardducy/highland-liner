@@ -1,7 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "shuttle-api",
-  "main": "src/index.ts",
+  "main": "worker/index.ts",
+
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
   "compatibility_date": "2026-11-21",
 
   "d1_databases": [

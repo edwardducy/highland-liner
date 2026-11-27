@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { StopsResponse } from "@shuttle/shared";
+import type { StopsResponse } from "#shared/schemas";
 import { findAllStops } from "../repositories/stops";
 
 const stopRouter = new Hono<{ Bindings: Env }>()

@@ -1,4 +1,4 @@
-import { BOOKING_REFERENCE_ALPHABET, BOOKING_REFERENCE_LENGTH, BOOKING_REFERENCE_PREFIX } from "@shuttle/shared";
+import { BOOKING_REFERENCE_ALPHABET, BOOKING_REFERENCE_LENGTH, BOOKING_REFERENCE_PREFIX } from "#shared/schemas";
 
 export function generateBookingReference(): string {
   const randomValues = crypto.getRandomValues(new Uint8Array(BOOKING_REFERENCE_LENGTH));

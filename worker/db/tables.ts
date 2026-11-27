@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { BOOKING_STATUSES, PASSENGER_TYPES, TRIP_STATUSES } from "@shuttle/shared";
+import { BOOKING_STATUSES, PASSENGER_TYPES, TRIP_STATUSES } from "#shared/schemas";
 
 const currentTimestamp = sql`(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`;
 

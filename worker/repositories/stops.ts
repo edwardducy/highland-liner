@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import type { Stop } from "@shuttle/shared";
+import type { Stop } from "#shared/schemas";
 import { stops } from "../db/tables";
 
 export async function findAllStops(database: D1Database): Promise<Stop[]> {

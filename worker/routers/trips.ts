@@ -4,7 +4,7 @@ import {
   TripSeatsParamsSchema,
   type TripSearchResponse,
   type TripSeatsResponse,
-} from "@shuttle/shared";
+} from "#shared/schemas";
 import { validate } from "../middleware/validate";
 import { findStopIdBySlug } from "../repositories/stops";
 import { findTakenSeatsByTripId } from "../repositories/tickets";

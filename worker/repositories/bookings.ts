@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, inArray, isNull, lte, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
-import type { BookingLookupResponse } from "@shuttle/shared";
+import type { BookingLookupResponse } from "#shared/schemas";
 import { bookings, bus_classes, buses, route_stops, routes, stops, tickets, trips } from "../db/tables";
 import { addMinutesSql, addMinutesSqlOrNull } from "../db/time";
 import { sumTicketPrices } from "../utils/prices";

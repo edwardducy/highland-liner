@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
-import type { TripSearchResult, TripStatus } from "@shuttle/shared";
+import type { TripSearchResult, TripStatus } from "#shared/schemas";
 import { bus_classes, buses, fares, route_stops, routes, tickets, trip_events, trips } from "../db/tables";
 import { addMinutesSql, addMinutesSqlOrNull } from "../db/time";
 

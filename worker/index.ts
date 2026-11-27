@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import type { HealthResponse } from "@shuttle/shared";
+import type { HealthResponse } from "#shared/schemas";
 import { expireOverdueBookings } from "./repositories/bookings";
 import { checkDatabase } from "./repositories/health";
 import bookingRouter from "./routers/bookings";
