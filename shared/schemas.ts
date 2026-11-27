@@ -59,15 +59,36 @@ export const TripSearchResponseSchema = z.object({
 });
 export type TripSearchResponse = z.infer<typeof TripSearchResponseSchema>;
 
-export const TripSeatsParamsSchema = z.object({
+export const TripStopsQuerySchema = z
+  .object({
+    from: StopSlugSchema,
+    to: StopSlugSchema,
+  })
+  .refine((query) => query.from !== query.to, {
+    message: "Must be different from the origin stop",
+    path: ["to"],
+  });
+
+export const TripIdParamsSchema = z.object({
   tripId: z
     .string()
     .regex(/^[1-9][0-9]*$/, "Must be a whole number above 0")
     .transform(Number),
 });
 
-export const TripSeatsResponseSchema = z.object({
+export const TripDetailsResponseSchema = TripSearchResultSchema;
+export type TripDetailsResponse = z.infer<typeof TripDetailsResponseSchema>;
+
+export const SeatLayoutSchema = z.object({
   seat_count: z.number().int(),
+  left_seats_per_row: z.number().int(),
+  right_seats_per_row: z.number().int(),
+  back_row_seats: z.number().int(),
+});
+export type SeatLayout = z.infer<typeof SeatLayoutSchema>;
+
+export const TripSeatsResponseSchema = z.object({
+  layout: SeatLayoutSchema,
   taken_seats: z.array(z.number().int()),
 });
 export type TripSeatsResponse = z.infer<typeof TripSeatsResponseSchema>;

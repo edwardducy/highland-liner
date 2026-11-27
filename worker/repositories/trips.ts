@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
-import type { TripSearchResult, TripStatus } from "#shared/schemas";
+import type { SeatLayout, TripSearchResult, TripStatus } from "#shared/schemas";
 import {
   bus_classes,
   buses,
@@ -21,9 +21,17 @@ export type TripSearchFilters = {
   dayEnd: string;
 };
 
+type TripsBetweenStopsFilters = {
+  fromStopId: number;
+  toStopId: number;
+  tripId?: number;
+  dayStart?: string;
+  dayEnd?: string;
+};
+
 type NewTrip = typeof trips.$inferInsert;
 
-type TripSearchRow = Omit<TripSearchResult, "is_booking_open"> & {
+export type TripSearchRow = Omit<TripSearchResult, "is_booking_open"> & {
   trip_departure_at: string;
   departed_at: string | null;
 };
@@ -39,7 +47,24 @@ type TripForBooking = {
 
 export async function searchTrips(
   database: D1Database,
-  { fromStopId, toStopId, dayStart, dayEnd }: TripSearchFilters,
+  filters: TripSearchFilters,
+): Promise<TripSearchRow[]> {
+  return findTripsBetweenStops(database, filters);
+}
+
+export async function findTripBetweenStops(
+  database: D1Database,
+  tripId: number,
+  fromStopId: number,
+  toStopId: number,
+): Promise<TripSearchRow | undefined> {
+  const rows = await findTripsBetweenStops(database, { tripId, fromStopId, toStopId });
+  return rows[0];
+}
+
+async function findTripsBetweenStops(
+  database: D1Database,
+  { fromStopId, toStopId, tripId, dayStart, dayEnd }: TripsBetweenStopsFilters,
 ): Promise<TripSearchRow[]> {
   const drizzleDb = drizzle(database);
   const fromStop = alias(route_stops, "from_stop");
@@ -51,6 +76,20 @@ export async function searchTrips(
   const scheduledStart = trips.scheduled_departure_at;
   const estimatedStart = trips.estimated_departure_at;
   const departureAt = addMinutesSql(scheduledStart, fromStop.minutes_from_start);
+
+  const conditions = [lt(fromStop.stop_sequence, toStop.stop_sequence)];
+
+  if (tripId !== undefined) {
+    conditions.push(eq(trips.id, tripId));
+  }
+
+  if (dayStart !== undefined) {
+    conditions.push(gte(departureAt, dayStart));
+  }
+
+  if (dayEnd !== undefined) {
+    conditions.push(lt(departureAt, dayEnd));
+  }
 
   return drizzleDb
     .select({
@@ -88,28 +127,26 @@ export async function searchTrips(
       ),
     )
     .leftJoin(trip_events, and(eq(trip_events.trip_id, trips.id), eq(trip_events.type, "departed")))
-    .where(
-      and(
-        lt(fromStop.stop_sequence, toStop.stop_sequence),
-        gte(departureAt, dayStart),
-        lt(departureAt, dayEnd),
-      ),
-    )
+    .where(and(...conditions))
     .orderBy(asc(departureAt), asc(trips.id));
 }
 
-export async function findSeatCountByTripId(
+export async function findSeatLayoutByTripId(
   database: D1Database,
   tripId: number,
-): Promise<number | undefined> {
-  const bus = await drizzle(database)
-    .select({ seat_count: buses.seat_count })
+): Promise<SeatLayout | undefined> {
+  return drizzle(database)
+    .select({
+      seat_count: buses.seat_count,
+      left_seats_per_row: bus_classes.left_seats_per_row,
+      right_seats_per_row: bus_classes.right_seats_per_row,
+      back_row_seats: bus_classes.back_row_seats,
+    })
     .from(trips)
     .innerJoin(buses, eq(buses.id, trips.bus_id))
+    .innerJoin(bus_classes, eq(bus_classes.id, buses.bus_class_id))
     .where(eq(trips.id, tripId))
     .get();
-
-  return bus?.seat_count;
 }
 
 export async function findTripById(

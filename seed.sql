@@ -11,9 +11,9 @@ INSERT INTO route_stops (route_id, stop_sequence, stop_id, minutes_from_start) V
   (1, 0, 1, 0), (1, 1, 2, 120), (1, 2, 3, 300),
   (2, 0, 3, 0), (2, 1, 2, 180), (2, 2, 1, 300);
 
-INSERT INTO bus_classes (id, name) VALUES
-  (1, 'Regular Aircon'),
-  (2, 'Deluxe');
+INSERT INTO bus_classes (id, name, left_seats_per_row, right_seats_per_row, back_row_seats) VALUES
+  (1, 'Regular Aircon', 2, 2, 5),
+  (2, 'Deluxe',         2, 1, 5);
 
 INSERT INTO buses (id, plate_number, bus_class_id, seat_count) VALUES
   (1, 'ABC 1234', 1, 49),

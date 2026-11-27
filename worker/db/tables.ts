@@ -29,6 +29,9 @@ export const route_stops = sqliteTable("route_stops", {
 export const bus_classes = sqliteTable("bus_classes", {
   id: integer().primaryKey(),
   name: text().notNull(),
+  left_seats_per_row: integer().notNull().default(2),
+  right_seats_per_row: integer().notNull().default(2),
+  back_row_seats: integer().notNull().default(0),
 });
 
 export const buses = sqliteTable("buses", {
