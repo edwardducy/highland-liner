@@ -1,0 +1,56 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { BookingLookupResponse } from "#shared/schemas";
+import { client } from "../api";
+
+export class BookingNotFoundError extends Error {}
+
+export function useBooking(reference: string, contactEmail: string) {
+  return useQuery({
+    queryKey: ["booking", reference, contactEmail],
+    queryFn: () => fetchBooking(reference, contactEmail),
+    retry: 1,
+  });
+}
+
+async function fetchBooking(
+  reference: string,
+  contactEmail: string,
+): Promise<BookingLookupResponse> {
+  const response = await client.api.bookings[":reference"].$get({
+    param: { reference },
+    query: { contact_email: contactEmail },
+  });
+
+  if (response.status === 404 || response.status === 400) {
+    throw new BookingNotFoundError("We couldn't find a booking with that reference and email.");
+  }
+
+  if (!response.ok) {
+    throw new Error("Couldn't load your booking. Check your connection.");
+  }
+
+  return response.json();
+}
+
+export function usePayBooking(reference: string, contactEmail: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      const response = await client.api.bookings[":reference"].payment.$post({
+        param: { reference },
+        json: { contact_email: contactEmail },
+      });
+      const body = await response.json();
+
+      if (response.status === 200) {
+        return;
+      }
+
+      const message = "error" in body ? body.error : "Something went wrong";
+      throw new Error(message);
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ["booking", reference, contactEmail] }),
+  });
+}

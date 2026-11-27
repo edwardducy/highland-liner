@@ -20,13 +20,7 @@ import { useStops } from "../queries/stops";
 import { useTripDetails, useTripSeats } from "../queries/trips";
 import { formatShortDate, formatTime } from "../utils/dates";
 import { formatPeso } from "../utils/money";
-
-const PASSENGER_TYPE_LABELS: Record<PassengerType, string> = {
-  regular: "Regular",
-  student: "Student",
-  senior: "Senior citizen",
-  pwd: "PWD",
-};
+import { PASSENGER_TYPE_LABELS } from "../utils/passengers";
 
 type Passenger = {
   seat_number: number;
