@@ -24,3 +24,48 @@ async function fetchTrips(search: TripSearchQuery): Promise<TripSearchResult[]> 
   const body = await response.json();
   return body.trips;
 }
+
+export function useTripDetails(tripId: number, from: string, to: string) {
+  return useQuery({
+    queryKey: ["trip", tripId, from, to],
+    queryFn: () => fetchTripDetails(tripId, from, to),
+    retry: 1,
+  });
+}
+
+export function useTripSeats(tripId: number) {
+  return useQuery({
+    queryKey: ["trip-seats", tripId],
+    queryFn: () => fetchTripSeats(tripId),
+    retry: 1,
+  });
+}
+
+async function fetchTripDetails(tripId: number, from: string, to: string) {
+  const response = await client.api.trips[":tripId"].$get({
+    param: { tripId: String(tripId) },
+    query: { from, to },
+  });
+
+  if (response.status === 404) {
+    throw new Error("We couldn't find this trip for these stops.");
+  }
+
+  if (!response.ok) {
+    throw new Error("Couldn't load the trip. Check your connection.");
+  }
+
+  return response.json();
+}
+
+async function fetchTripSeats(tripId: number) {
+  const response = await client.api.trips[":tripId"].seats.$get({
+    param: { tripId: String(tripId) },
+  });
+
+  if (!response.ok) {
+    throw new Error("Couldn't load the seats. Check your connection.");
+  }
+
+  return response.json();
+}
