@@ -1,7 +1,7 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+import { BOOKING_REFERENCE_PREFIX } from "#shared/references";
 import {
-  BOOKING_REFERENCE_PREFIX,
   BookingContactSchema,
   type BookingLookupResponse,
   BookingReferenceParamsSchema,

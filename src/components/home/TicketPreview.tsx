@@ -1,7 +1,9 @@
 import { Bus, Check } from "lucide-react";
-import { BOOKING_REFERENCE_PREFIX } from "#shared/schemas";
+import { BOOKING_REFERENCE_PREFIX } from "#shared/references";
+import { getPhilippineDate } from "#shared/time";
 import { LogoMark } from "@/components/Logo";
 import { QrCode } from "@/components/QrCode";
+import { addDaysToDate, formatMonthAndDay } from "@/utils/time";
 
 const SAMPLE_REFERENCE = `${BOOKING_REFERENCE_PREFIX}7K2MX`;
 
@@ -69,6 +71,8 @@ function WalletPhone() {
 }
 
 function BoardingPass() {
+  const tomorrow = addDaysToDate(getPhilippineDate(Date.now()), 1);
+
   return (
     <div className="mx-2.5 mt-3 overflow-hidden rounded-2xl bg-brand-700 text-white">
       <div className="flex items-center justify-between px-4 pt-3.5">
@@ -76,7 +80,7 @@ function BoardingPass() {
           <LogoMark tileColor="fill-white" markColor="stroke-brand-700" className="size-6" />
           Highland Liner
         </span>
-        <PassField label="Date" value="Nov 28" align="right" />
+        <PassField label="Date" value={formatMonthAndDay(tomorrow)} align="right" />
       </div>
 
       <div className="flex items-end justify-between gap-2 px-4 pt-3">

@@ -1,11 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
-import {
-  BOOKING_REFERENCE_PREFIX,
-  BookingContactSchema,
-  BookingReferenceParamsSchema,
-} from "#shared/schemas";
+import { BOOKING_REFERENCE_PREFIX } from "#shared/references";
+import { BookingContactSchema, BookingReferenceParamsSchema } from "#shared/schemas";
 import type { BookingPageState } from "@/components/BookingLoader";
 import { Field, inputClassName } from "@/components/Field";
 import { PageTitle } from "@/components/PageTitle";

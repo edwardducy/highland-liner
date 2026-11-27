@@ -1,12 +1,13 @@
 import { z } from "zod";
+import {
+  BOOKING_REFERENCE_ALPHABET,
+  BOOKING_REFERENCE_LENGTH,
+  BOOKING_REFERENCE_PREFIX,
+} from "./references";
 
 export const TRIP_STATUSES = ["scheduled", "cancelled"] as const;
 export const BOOKING_STATUSES = ["pending_payment", "confirmed", "expired", "cancelled"] as const;
 export const PASSENGER_TYPES = ["regular", "student", "senior", "pwd"] as const;
-
-export const BOOKING_REFERENCE_PREFIX = "HL-";
-export const BOOKING_REFERENCE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-export const BOOKING_REFERENCE_LENGTH = 5;
 
 const BOOKING_REFERENCE_PATTERN = new RegExp(
   `^${BOOKING_REFERENCE_PREFIX}[${BOOKING_REFERENCE_ALPHABET}]{${BOOKING_REFERENCE_LENGTH}}$`,
@@ -99,9 +100,6 @@ export const StopSchema = z.object({
   name: z.string(),
   city: z.string(),
   province: z.string(),
-  address: z.string(),
-  latitude: z.number(),
-  longitude: z.number(),
 });
 export type Stop = z.infer<typeof StopSchema>;
 
@@ -120,7 +118,6 @@ export const RouteSummarySchema = z.object({
   from: RouteEndSchema,
   to: RouteEndSchema,
   via: z.string(),
-  departure_times: z.array(z.string()),
   fares: z.array(
     z.object({
       bus_class_name: z.string(),

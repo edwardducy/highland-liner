@@ -22,16 +22,22 @@ const SHORT_DATE = new Intl.DateTimeFormat("en-PH", {
   timeZone: "Asia/Manila",
 });
 
+const MONTH_AND_DAY = new Intl.DateTimeFormat("en-PH", {
+  month: "short",
+  day: "numeric",
+  timeZone: "Asia/Manila",
+});
+
+export function formatMonthAndDay(date: string): string {
+  return MONTH_AND_DAY.format(new Date(`${date}T12:00:00+08:00`));
+}
+
 export function formatDateInWords(date: string): string {
   return DATE_IN_WORDS.format(new Date(`${date}T00:00:00Z`));
 }
 
 export function formatTime(timestamp: string): string {
   return TIME.format(new Date(timestamp));
-}
-
-export function formatScheduleTime(time: string): string {
-  return TIME.format(new Date(`2000-01-01T${time}:00+08:00`));
 }
 
 export function formatCalendarDate(date: string): string {

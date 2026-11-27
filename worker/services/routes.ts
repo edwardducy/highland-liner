@@ -28,10 +28,7 @@ export async function getRouteSummaries(database: D1Database): Promise<RouteSumm
       continue;
     }
 
-    const departureTimes = schedules
-      .filter((schedule) => schedule.route_id === routeId)
-      .map((schedule) => schedule.departure_time)
-      .sort();
+    const hasSchedules = schedules.some((schedule) => schedule.route_id === routeId);
 
     const fullRouteFares = fares
       .filter(
@@ -45,7 +42,7 @@ export async function getRouteSummaries(database: D1Database): Promise<RouteSumm
         price_centavos: fare.price_centavos,
       }));
 
-    if (departureTimes.length === 0 || fullRouteFares.length === 0) {
+    if (!hasSchedules || fullRouteFares.length === 0) {
       continue;
     }
 
@@ -54,7 +51,6 @@ export async function getRouteSummaries(database: D1Database): Promise<RouteSumm
       from: { slug: firstStop.slug, name: firstStop.name },
       to: { slug: lastStop.slug, name: lastStop.name },
       via: firstStop.via,
-      departure_times: [...new Set(departureTimes)],
       fares: fullRouteFares,
     });
   }

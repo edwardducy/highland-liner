@@ -1,7 +1,7 @@
 import { ArrowLeftRight, ChevronDown } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
-import type { RouteSummary, Stop } from "#shared/schemas";
+import type { RouteSummary, Stop, TripSearchQuery } from "#shared/schemas";
 import { Button } from "@/components/ui/button";
 import { getPlaceName } from "@/utils/stops";
 import { formatCalendarDate } from "@/utils/time";
@@ -16,26 +16,15 @@ type SearchTicketProps = {
   stops: Stop[];
   routes: RouteSummary[];
   today: string;
-  from: string;
-  to: string;
-  onFromChange: (from: string) => void;
-  onToChange: (to: string) => void;
-  initialDate: string;
+  search: TripSearchQuery;
+  onSearchChange: (search: TripSearchQuery) => void;
 };
 
-export function SearchTicket({
-  stops,
-  routes,
-  today,
-  from,
-  to,
-  onFromChange,
-  onToChange,
-  initialDate,
-}: SearchTicketProps) {
+export function SearchTicket({ stops, routes, today, search, onSearchChange }: SearchTicketProps) {
   const navigate = useNavigate();
-  const [date, setDate] = useState(initialDate);
-  const [errors, setErrors] = useState<SearchErrors>({});
+  const [hasTriedSearch, setHasTriedSearch] = useState(false);
+  const { from, to, date } = search;
+  const errors = hasTriedSearch ? validateSearch(search, today) : {};
 
   const route = routes.find(
     (candidate) => candidate.from.slug === from && candidate.to.slug === to,
@@ -44,10 +33,8 @@ export function SearchTicket({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const newErrors = validateSearch(from, to, date, today);
-    setErrors(newErrors);
-
-    if (Object.keys(newErrors).length > 0) {
+    if (Object.keys(validateSearch(search, today)).length > 0) {
+      setHasTriedSearch(true);
       return;
     }
 
@@ -56,8 +43,7 @@ export function SearchTicket({
   }
 
   function swapStops() {
-    onFromChange(to);
-    onToChange(from);
+    onSearchChange({ ...search, from: to, to: from });
   }
 
   return (
@@ -75,7 +61,7 @@ export function SearchTicket({
             stops={stops}
             value={from}
             error={errors.from}
-            onChange={onFromChange}
+            onChange={(value) => onSearchChange({ ...search, from: value })}
             align="left"
           />
           <StopField
@@ -84,7 +70,7 @@ export function SearchTicket({
             stops={stops}
             value={to}
             error={errors.to}
-            onChange={onToChange}
+            onChange={(value) => onSearchChange({ ...search, to: value })}
             align="right"
           />
         </div>
@@ -118,10 +104,7 @@ export function SearchTicket({
           value={date}
           min={today}
           error={errors.date}
-          onChange={(value) => {
-            setDate(value);
-            setErrors({ ...errors, date: undefined });
-          }}
+          onChange={(value) => onSearchChange({ ...search, date: value })}
         />
         <Button type="submit" size="lg" className="w-full bg-brand-800 hover:bg-brand-900">
           Search trips
@@ -225,7 +208,8 @@ function DateField({ value, min, error, onChange }: DateFieldProps) {
   );
 }
 
-function validateSearch(from: string, to: string, date: string, today: string): SearchErrors {
+function validateSearch(search: TripSearchQuery, today: string): SearchErrors {
+  const { from, to, date } = search;
   const errors: SearchErrors = {};
 
   if (from === "") {

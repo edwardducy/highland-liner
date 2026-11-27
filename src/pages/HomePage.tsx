@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { useSearchParams } from "react-router";
-import type { RouteSummary } from "#shared/schemas";
+import type { RouteSummary, TripSearchQuery } from "#shared/schemas";
 import { getPhilippineDate } from "#shared/time";
 import { BusClasses } from "@/components/home/BusClasses";
 import { GoodToKnow } from "@/components/home/GoodToKnow";
@@ -22,15 +22,12 @@ export function HomePage() {
   const stops = useStops();
   const routes = useRoutes();
   const today = getPhilippineDate(Date.now());
-  const [from, setFrom] = useState(searchParams.get("from") ?? DEFAULT_FROM);
-  const [to, setTo] = useState(searchParams.get("to") ?? DEFAULT_TO);
-
-  const requestedDate = searchParams.get("date");
-  const initialDate = requestedDate !== null && requestedDate >= today ? requestedDate : today;
+  const [search, setSearch] = useState<TripSearchQuery>(() =>
+    getInitialSearch(searchParams, today),
+  );
 
   function chooseRoute(route: RouteSummary) {
-    setFrom(route.from.slug);
-    setTo(route.to.slug);
+    setSearch({ ...search, from: route.from.slug, to: route.to.slug });
     document.getElementById("search")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
@@ -77,11 +74,8 @@ export function HomePage() {
               stops={stops.data}
               routes={routes.data ?? []}
               today={today}
-              from={from}
-              to={to}
-              onFromChange={setFrom}
-              onToChange={setTo}
-              initialDate={initialDate}
+              search={search}
+              onSearchChange={setSearch}
             />
           )}
         </div>
@@ -109,6 +103,16 @@ export function HomePage() {
       </div>
     </div>
   );
+}
+
+function getInitialSearch(searchParams: URLSearchParams, today: string): TripSearchQuery {
+  const requestedDate = searchParams.get("date");
+
+  return {
+    from: searchParams.get("from") ?? DEFAULT_FROM,
+    to: searchParams.get("to") ?? DEFAULT_TO,
+    date: requestedDate !== null && requestedDate >= today ? requestedDate : today,
+  };
 }
 
 type HomeSectionProps = {
