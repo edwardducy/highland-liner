@@ -1,9 +1,7 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { getTicketPrice } from "#shared/prices";
 import {
-  type CreateBookingRequest,
   CreateBookingRequestSchema,
   type PassengerType,
   type SeatLayout,
@@ -11,17 +9,20 @@ import {
   type TripSearchResult,
   TripStopsQuerySchema,
 } from "#shared/schemas";
-import { client } from "../api";
+import type { BookingPageState } from "../components/BookingLoader";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Field, inputClassName } from "../components/Field";
+import { PageMessage } from "../components/PageMessage";
 import { PageTitle } from "../components/PageTitle";
 import { SeatMap } from "../components/SeatMap";
+import { useCreateBooking } from "../queries/bookings";
 import { useStops } from "../queries/stops";
 import { useTripDetails, useTripSeats } from "../queries/trips";
-import { formatShortDate, formatTime } from "../utils/dates";
-import { formatPeso } from "../utils/money";
 import { PASSENGER_TYPE_LABELS } from "../utils/passengers";
+import { formatPeso } from "../utils/prices";
+import { getStopName } from "../utils/stops";
+import { formatShortDate, formatTime } from "../utils/time";
 
 type Passenger = {
   seat_number: number;
@@ -42,14 +43,7 @@ export function SeatsPage() {
   });
 
   if (!tripParams.success || !stopsQuery.success) {
-    return (
-      <div className="mx-auto flex max-w-2xl flex-col items-start gap-3 px-4 py-8">
-        <h1 className="text-2xl font-bold">This trip link isn't complete</h1>
-        <Link to="/" className="font-semibold text-brand-700 underline">
-          Start a new search
-        </Link>
-      </div>
-    );
+    return <PageMessage title="This trip link isn't complete" />;
   }
 
   return (
@@ -118,36 +112,14 @@ type BookingFormProps = {
 
 function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const stops = useStops();
+  const booking = useCreateBooking(trip.id);
 
   const [passengers, setPassengers] = useState<Passenger[]>([]);
   const [contactName, setContactName] = useState("");
   const [contactMobile, setContactMobile] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const booking = useMutation({
-    mutationFn: async (request: CreateBookingRequest) => {
-      const response = await client.api.bookings.$post({ json: request });
-      const body = await response.json();
-
-      if (response.status === 201 && "reference" in body) {
-        return body.reference;
-      }
-
-      const message = "error" in body ? body.error : "Something went wrong";
-      throw new Error(message);
-    },
-    onSuccess: (reference) => {
-      navigate(`/bookings/${reference}/payment`, { state: { contactEmail } });
-    },
-    onError: async (error) => {
-      setSubmitError(error.message);
-      await queryClient.invalidateQueries({ queryKey: ["trip-seats", trip.id] });
-    },
-  });
 
   function clearError(path: string) {
     if (errors[path] === undefined) {
@@ -157,11 +129,6 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     const remainingErrors = { ...errors };
     delete remainingErrors[path];
     setErrors(remainingErrors);
-  }
-
-  function getStopName(slug: string): string {
-    const stop = stops.data?.find((candidate) => candidate.slug === slug);
-    return stop?.name ?? slug;
   }
 
   function toggleSeat(seatNumber: number) {
@@ -193,7 +160,6 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitError(null);
 
     const request = {
       trip_id: trip.id,
@@ -211,10 +177,10 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
       const newErrors: FieldErrors = {};
 
       for (const issue of result.error.issues) {
-        const path = issue.path.join(".");
+        const key = getErrorKey(issue.path, passengers);
 
-        if (newErrors[path] === undefined) {
-          newErrors[path] = issue.message;
+        if (newErrors[key] === undefined) {
+          newErrors[key] = issue.message;
         }
       }
 
@@ -223,7 +189,12 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     }
 
     setErrors({});
-    booking.mutate(result.data);
+    booking.mutate(result.data, {
+      onSuccess: (reference) => {
+        const state: BookingPageState = { contactEmail: result.data.contact_email };
+        navigate(`/bookings/${reference}/payment`, { state });
+      },
+    });
   }
 
   const selectedSeats = passengers.map((passenger) => passenger.seat_number);
@@ -242,7 +213,7 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
       <section className="bg-gradient-to-br from-brand-700 to-brand-900 py-6 text-white">
         <div className="mx-auto max-w-2xl px-4">
           <h1 className="text-xl font-bold">
-            {getStopName(from)} to {getStopName(to)}
+            {getStopName(stops.data, from)} to {getStopName(stops.data, to)}
           </h1>
           <p className="text-brand-100">
             {formatShortDate(trip.scheduled_departure_at)},{" "}
@@ -284,7 +255,7 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
             )}
           </Card>
 
-          {passengers.map((passenger, index) => (
+          {passengers.map((passenger) => (
             <Card key={passenger.seat_number} className="flex flex-col gap-3">
               <h2 className="font-bold">
                 Seat {passenger.seat_number}
@@ -295,16 +266,18 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
               <Field
                 id={`passenger-${passenger.seat_number}-name`}
                 label="Passenger name"
-                error={errors[`passengers.${index}.passenger_name`]}
+                error={errors[`seats.${passenger.seat_number}.passenger_name`]}
               >
                 <input
                   id={`passenger-${passenger.seat_number}-name`}
                   value={passenger.passenger_name}
                   onChange={(event) => {
                     updatePassenger(passenger.seat_number, { passenger_name: event.target.value });
-                    clearError(`passengers.${index}.passenger_name`);
+                    clearError(`seats.${passenger.seat_number}.passenger_name`);
                   }}
-                  aria-invalid={errors[`passengers.${index}.passenger_name`] !== undefined}
+                  aria-invalid={
+                    errors[`seats.${passenger.seat_number}.passenger_name`] !== undefined
+                  }
                   className={inputClassName}
                 />
               </Field>
@@ -399,9 +372,9 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
               No booking fees. Tickets can't be refunded, unless we cancel the trip: then you get
               your money back in full.
             </p>
-            {submitError !== null && (
+            {booking.isError && (
               <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-                {submitError}
+                {booking.error.message}
               </p>
             )}
             <Button type="submit" disabled={booking.isPending}>
@@ -412,4 +385,15 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
       )}
     </div>
   );
+}
+
+function getErrorKey(path: PropertyKey[], passengers: Passenger[]): string {
+  const [field, index, passengerField] = path;
+
+  if (field === "passengers" && typeof index === "number" && passengerField !== undefined) {
+    const passenger = passengers[index];
+    return `seats.${passenger?.seat_number}.${String(passengerField)}`;
+  }
+
+  return path.join(".");
 }

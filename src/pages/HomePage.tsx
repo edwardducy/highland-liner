@@ -7,7 +7,8 @@ import { Card } from "../components/Card";
 import { Field, inputClassName } from "../components/Field";
 import { PageTitle } from "../components/PageTitle";
 import { useStops } from "../queries/stops";
-import { formatDateInWords } from "../utils/dates";
+import { getStopName } from "../utils/stops";
+import { formatDateInWords } from "../utils/time";
 
 const POPULAR_ROUTES = [
   { from: "cubao", to: "baguio" },
@@ -59,11 +60,6 @@ export function HomePage() {
     setFrom(route.from);
     setTo(route.to);
     setErrors({});
-  }
-
-  function getStopName(slug: string): string {
-    const stop = stops.data?.find((candidate) => candidate.slug === slug);
-    return stop?.name ?? slug;
   }
 
   const dateDescription = errors.date === undefined ? "date-hint" : "date-hint date-error";
@@ -179,9 +175,9 @@ export function HomePage() {
                     className="flex w-full items-center justify-between gap-2 rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 hover:ring-brand-600 focus-visible:outline-2 focus-visible:outline-brand-600"
                   >
                     <span className="font-semibold">
-                      {getStopName(route.from)}{" "}
+                      {getStopName(stops.data, route.from)}{" "}
                       <span className="block text-sm font-normal text-slate-600">
-                        to {getStopName(route.to)}
+                        to {getStopName(stops.data, route.to)}
                       </span>
                     </span>
                     <ArrowRight size={20} className="text-brand-700" aria-hidden="true" />

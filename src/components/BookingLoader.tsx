@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import {
   BookingContactSchema,
   type BookingLookupResponse,
@@ -9,6 +9,7 @@ import { BookingNotFoundError, useBooking } from "../queries/bookings";
 import { Button } from "./Button";
 import { Card } from "./Card";
 import { Field, inputClassName } from "./Field";
+import { PageMessage } from "./PageMessage";
 
 export type BookingPageState = { contactEmail: string };
 
@@ -27,13 +28,9 @@ export function BookingLoader({ children }: BookingLoaderProps) {
 
   if (!referenceParams.success) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col items-start gap-3 px-4 py-8">
-        <h1 className="text-2xl font-bold">This booking link isn't right</h1>
-        <p className="text-slate-700">Booking references look like SHT-7K2MX.</p>
-        <Link to="/" className="font-semibold text-brand-700 underline">
-          Go to the home page
-        </Link>
-      </div>
+      <PageMessage title="This booking link isn't right">
+        Booking references look like SHT-7K2MX.
+      </PageMessage>
     );
   }
 
@@ -113,7 +110,7 @@ function EmailForm({ reference, onSubmit, initialError }: EmailFormProps) {
     const result = BookingContactSchema.safeParse({ contact_email: email });
 
     if (!result.success) {
-      setError("Enter a valid email, like juan@example.com");
+      setError(result.error.issues[0]?.message);
       return;
     }
 

@@ -39,21 +39,21 @@ export function FindBookingPage() {
 
     if (!referenceResult.success || !emailResult.success) {
       setErrors({
-        reference: referenceResult.success ? undefined : "Use the format SHT-7K2MX",
-        email: emailResult.success ? undefined : "Enter a valid email, like juan@example.com",
+        reference: referenceResult.error?.issues[0]?.message,
+        email: emailResult.error?.issues[0]?.message,
       });
       return;
     }
 
-    const foundReference = referenceResult.data.reference;
+    const validReference = referenceResult.data.reference;
     const contactEmail = emailResult.data.contact_email;
 
     setIsSearching(true);
 
     try {
-      await queryClient.fetchQuery(bookingQueryOptions(foundReference, contactEmail));
+      await queryClient.fetchQuery(bookingQueryOptions(validReference, contactEmail));
       const state: BookingPageState = { contactEmail };
-      navigate(`/bookings/${foundReference}`, { state });
+      navigate(`/bookings/${validReference}`, { state });
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Something went wrong");
       setIsSearching(false);

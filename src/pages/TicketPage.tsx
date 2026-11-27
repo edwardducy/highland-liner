@@ -6,11 +6,11 @@ import { BookingSummary } from "../components/BookingSummary";
 import { Card } from "../components/Card";
 import { PageMessage } from "../components/PageMessage";
 import { PageTitle } from "../components/PageTitle";
-import { useCurrentTime } from "../hooks/useCurrentTime";
-import { formatTime } from "../utils/dates";
+import { isPaymentOverdue } from "../utils/bookings";
+import { addMinutesToTimestamp, formatTime } from "../utils/time";
+import { isTripDelayed } from "../utils/trips";
 
 const ARRIVE_EARLY_MINUTES = 30;
-const MINUTE_MS = 60 * 1000;
 
 export function TicketPage() {
   return (
@@ -29,9 +29,6 @@ type TicketProps = {
 };
 
 function Ticket({ booking, contactEmail }: TicketProps) {
-  const now = useCurrentTime();
-  const isPaymentTimeUp = Date.parse(booking.payment_due_at) <= now;
-
   if (booking.status === "cancelled") {
     return (
       <PageMessage title="This booking is cancelled">
@@ -40,7 +37,7 @@ function Ticket({ booking, contactEmail }: TicketProps) {
     );
   }
 
-  if (booking.status === "expired" || (booking.status === "pending_payment" && isPaymentTimeUp)) {
+  if (isPaymentOverdue(booking, Date.now())) {
     return (
       <PageMessage title="This booking wasn't paid in time">
         The seats for booking {booking.reference} were released. Nothing was charged.
@@ -75,10 +72,8 @@ function Ticket({ booking, contactEmail }: TicketProps) {
 function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
   const { trip } = booking;
   const isCancelled = trip.status === "cancelled";
-  const isDelayed =
-    trip.estimated_departure_at !== null &&
-    trip.estimated_departure_at !== trip.scheduled_departure_at;
-  const beThereByMs = Date.parse(trip.scheduled_departure_at) - ARRIVE_EARLY_MINUTES * MINUTE_MS;
+  const isDelayed = isTripDelayed(trip);
+  const beThereBy = addMinutesToTimestamp(trip.scheduled_departure_at, -ARRIVE_EARLY_MINUTES);
 
   return (
     <div>
@@ -119,7 +114,7 @@ function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
         {!isCancelled && (
           <Card className="flex flex-col gap-2">
             <p className="font-semibold">
-              Be at {booking.from_stop.name} by {formatTime(new Date(beThereByMs).toISOString())}
+              Be at {booking.from_stop.name} by {formatTime(beThereBy)}
             </p>
             <p className="text-sm text-slate-600">
               That's {ARRIVE_EARLY_MINUTES} minutes before departure. Bring a valid ID for any

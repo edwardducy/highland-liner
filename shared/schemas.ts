@@ -106,6 +106,8 @@ export const StopsResponseSchema = z.object({
 });
 export type StopsResponse = z.infer<typeof StopsResponseSchema>;
 
+const ContactEmailSchema = z.email("Enter a valid email, like juan@example.com");
+
 const PassengerTypeSchema = z.enum(PASSENGER_TYPES);
 export type PassengerType = z.infer<typeof PassengerTypeSchema>;
 
@@ -122,7 +124,7 @@ export const CreateBookingRequestSchema = z
     to: StopSlugSchema,
     contact_name: z.string().trim().min(1, "Required"),
     contact_mobile: z.string().regex(/^09[0-9]{9}$/, "Use the format 09171234567"),
-    contact_email: z.email(),
+    contact_email: ContactEmailSchema,
     passengers: z
       .array(PassengerSchema)
       .min(1, "Add at least one passenger")
@@ -157,7 +159,7 @@ export const BookingReferenceParamsSchema = z.object({
 });
 
 export const BookingContactSchema = z.object({
-  contact_email: z.email(),
+  contact_email: ContactEmailSchema,
 });
 
 const BookingStopSchema = z.object({

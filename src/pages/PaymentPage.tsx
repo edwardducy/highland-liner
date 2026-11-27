@@ -10,8 +10,9 @@ import { PageMessage } from "../components/PageMessage";
 import { PageTitle } from "../components/PageTitle";
 import { useCurrentTime } from "../hooks/useCurrentTime";
 import { usePayBooking } from "../queries/bookings";
-import { formatCountdown } from "../utils/dates";
-import { formatPeso } from "../utils/money";
+import { isPaymentOverdue } from "../utils/bookings";
+import { formatPeso } from "../utils/prices";
+import { formatCountdown } from "../utils/time";
 
 type PaymentMethod = "gcash" | "maya" | "card";
 
@@ -50,7 +51,6 @@ function Payment({ booking, contactEmail }: PaymentProps) {
   const ticketPath = `/bookings/${booking.reference}`;
   const pageState: BookingPageState = { contactEmail };
   const timeLeftMs = Date.parse(booking.payment_due_at) - now;
-  const isTimeUp = booking.status === "expired" || timeLeftMs <= 0;
 
   if (booking.status === "confirmed") {
     return <Navigate to={ticketPath} replace state={pageState} />;
@@ -64,7 +64,7 @@ function Payment({ booking, contactEmail }: PaymentProps) {
     );
   }
 
-  if (isTimeUp) {
+  if (isPaymentOverdue(booking, now)) {
     return (
       <PageMessage title="Time's up: your seats were released">
         Booking {booking.reference} wasn't paid within 15 minutes, so other travelers can now book

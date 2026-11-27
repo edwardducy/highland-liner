@@ -11,7 +11,9 @@ if (rootElement === null) {
   throw new Error("Missing #root element in index.html");
 }
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1 } },
+});
 
 createRoot(rootElement).render(
   <StrictMode>

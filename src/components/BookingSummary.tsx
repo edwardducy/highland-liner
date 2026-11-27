@@ -1,7 +1,7 @@
 import type { BookingLookupResponse } from "#shared/schemas";
-import { formatShortDate, formatTime } from "../utils/dates";
-import { formatPeso } from "../utils/money";
 import { PASSENGER_TYPE_LABELS } from "../utils/passengers";
+import { formatPeso } from "../utils/prices";
+import { formatShortDate, formatTime } from "../utils/time";
 import { Card } from "./Card";
 
 type BookingSummaryProps = {

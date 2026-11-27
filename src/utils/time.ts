@@ -39,6 +39,10 @@ export function addDaysToDate(date: string, days: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+export function addMinutesToTimestamp(timestamp: string, minutes: number): string {
+  return new Date(Date.parse(timestamp) + minutes * MINUTE_MS).toISOString();
+}
+
 export function getMinutesBetween(start: string, end: string): number {
   return Math.round((Date.parse(end) - Date.parse(start)) / MINUTE_MS);
 }

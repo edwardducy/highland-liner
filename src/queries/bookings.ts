@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { BookingLookupResponse } from "#shared/schemas";
+import type { BookingLookupResponse, CreateBookingRequest } from "#shared/schemas";
 import { client } from "../api";
 
 export class BookingNotFoundError extends Error {}
@@ -8,7 +8,6 @@ export function bookingQueryOptions(reference: string, contactEmail: string) {
   return queryOptions({
     queryKey: ["booking", reference, contactEmail],
     queryFn: () => fetchBooking(reference, contactEmail),
-    retry: 1,
   });
 }
 
@@ -34,6 +33,25 @@ async function fetchBooking(
   }
 
   return response.json();
+}
+
+export function useCreateBooking(tripId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (request: CreateBookingRequest) => {
+      const response = await client.api.bookings.$post({ json: request });
+      const body = await response.json();
+
+      if ("reference" in body) {
+        return body.reference;
+      }
+
+      const message = "error" in body ? body.error : "Something went wrong";
+      throw new Error(message);
+    },
+    onError: () => queryClient.invalidateQueries({ queryKey: ["trip-seats", tripId] }),
+  });
 }
 
 export function usePayBooking(reference: string, contactEmail: string) {

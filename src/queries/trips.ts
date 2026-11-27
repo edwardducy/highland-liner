@@ -6,7 +6,6 @@ export function useTripSearch(search: TripSearchQuery) {
   return useQuery({
     queryKey: ["trips", search.from, search.to, search.date],
     queryFn: () => fetchTrips(search),
-    retry: 1,
   });
 }
 
@@ -29,7 +28,6 @@ export function useTripDetails(tripId: number, from: string, to: string) {
   return useQuery({
     queryKey: ["trip", tripId, from, to],
     queryFn: () => fetchTripDetails(tripId, from, to),
-    retry: 1,
   });
 }
 
@@ -37,7 +35,6 @@ export function useTripSeats(tripId: number) {
   return useQuery({
     queryKey: ["trip-seats", tripId],
     queryFn: () => fetchTripSeats(tripId),
-    retry: 1,
   });
 }
 

@@ -69,22 +69,31 @@ type SeatProps = {
 };
 
 function Seat({ seatNumber, isTaken, isSelected, onToggle }: SeatProps) {
+  const isLostSeat = isTaken && isSelected;
+
   let className = "bg-white text-slate-900 ring-1 ring-slate-400 hover:ring-brand-600";
+  let label = `Seat ${seatNumber}`;
 
   if (isTaken) {
     className = "cursor-not-allowed bg-slate-300 text-slate-500";
+    label = `Seat ${seatNumber}, taken`;
   }
 
   if (isSelected) {
     className = "bg-brand-600 text-white";
   }
 
+  if (isLostSeat) {
+    className = "bg-red-100 text-red-800 ring-2 ring-red-600";
+    label = `Seat ${seatNumber}, just taken by someone else. Tap to remove it`;
+  }
+
   return (
     <button
       type="button"
-      disabled={isTaken}
+      disabled={isTaken && !isSelected}
       aria-pressed={isSelected}
-      aria-label={isTaken ? `Seat ${seatNumber}, taken` : `Seat ${seatNumber}`}
+      aria-label={label}
       onClick={() => onToggle(seatNumber)}
       className={`size-11 rounded-lg text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${className}`}
     >

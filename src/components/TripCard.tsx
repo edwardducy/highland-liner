@@ -1,8 +1,9 @@
 import { Link } from "react-router";
 import type { TripSearchResult } from "#shared/schemas";
 import { getPhilippineDate } from "#shared/time";
-import { formatDuration, formatShortDate, formatTime, getMinutesBetween } from "../utils/dates";
-import { formatPeso } from "../utils/money";
+import { formatPeso } from "../utils/prices";
+import { formatDuration, formatShortDate, formatTime, getMinutesBetween } from "../utils/time";
+import { isTripDelayed } from "../utils/trips";
 import { Card } from "./Card";
 
 const FEW_SEATS_LEFT = 10;
@@ -12,15 +13,13 @@ type TripCardProps = {
   fromName: string;
   toName: string;
   searchDate: string;
-  seatsLink: string;
+  seatsPath: string;
 };
 
-export function TripCard({ trip, fromName, toName, searchDate, seatsLink }: TripCardProps) {
+export function TripCard({ trip, fromName, toName, searchDate, seatsPath }: TripCardProps) {
   const isCancelled = trip.status === "cancelled";
   const isSoldOut = trip.seats_left <= 0;
-  const isDelayed =
-    trip.estimated_departure_at !== null &&
-    trip.estimated_departure_at !== trip.scheduled_departure_at;
+  const isDelayed = isTripDelayed(trip);
   const canSelect = trip.is_booking_open && !isSoldOut;
 
   const arrivalDate = getPhilippineDate(Date.parse(trip.scheduled_arrival_at));
@@ -70,7 +69,7 @@ export function TripCard({ trip, fromName, toName, searchDate, seatsLink }: Trip
         <SeatsLeft trip={trip} />
         {canSelect && (
           <Link
-            to={seatsLink}
+            to={seatsPath}
             className="rounded-xl bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
             Select seats
