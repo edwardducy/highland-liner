@@ -9,17 +9,18 @@ import tripRouter from "./routers/trips";
 import { createUpcomingTrips } from "./services/trips";
 import { toDatabaseTimestamp } from "./utils/time";
 
-const app = new Hono<{ Bindings: Env }>();
+const app = new Hono<{ Bindings: Env }>()
+  .basePath("/api")
+  .get("/health", async (context) => {
+    const isDatabaseReachable = await checkDatabase(context.env.DB);
+    const responseBody: HealthResponse = { status: "ok", db: isDatabaseReachable };
+    return context.json(responseBody, 200);
+  })
+  .route("/bookings", bookingRouter)
+  .route("/stops", stopRouter)
+  .route("/trips", tripRouter);
 
-app.get("/health", async (context) => {
-  const isDatabaseReachable = await checkDatabase(context.env.DB);
-  const responseBody: HealthResponse = { status: "ok", db: isDatabaseReachable };
-  return context.json(responseBody);
-});
-
-app.route("/bookings", bookingRouter);
-app.route("/stops", stopRouter);
-app.route("/trips", tripRouter);
+export type AppType = typeof app;
 
 app.notFound((context) => context.json({ error: "Not found" }, 404));
 

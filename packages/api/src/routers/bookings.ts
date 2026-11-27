@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import type { ContentfulStatusCode } from "hono/utils/http-status";
 import {
   BookingContactSchema,
   BookingReferenceParamsSchema,
@@ -13,7 +12,7 @@ import { validate } from "../middleware/validate";
 import { findBookingByReferenceAndEmail } from "../repositories/bookings";
 import { createBooking, payBooking, type BookingError, type PaymentError } from "../services/bookings";
 
-type ErrorResponse = { status: ContentfulStatusCode; message: string };
+type ErrorResponse = { status: 404 | 409; message: string };
 
 const BOOKING_ERRORS: Record<BookingError, ErrorResponse> = {
   trip_not_found: { status: 404, message: "Trip not found" },
@@ -31,58 +30,55 @@ const PAYMENT_ERRORS: Record<PaymentError, ErrorResponse> = {
   payment_expired: { status: 409, message: "Payment time has run out" },
 };
 
-const bookingRouter = new Hono<{ Bindings: Env }>();
-
-bookingRouter.post("/", rateLimit("booking"), validate("json", CreateBookingRequestSchema), async (context) => {
-  const result = await createBooking(context.env.DB, context.req.valid("json"));
-
-  if (!result.ok) {
-    const { status, message } = BOOKING_ERRORS[result.error];
-    return context.json({ error: message }, status);
-  }
-
-  const responseBody: CreateBookingResponse = result.booking;
-  return context.json(responseBody, 201);
-});
-
-bookingRouter.get(
-  "/:reference",
-  validate("param", BookingReferenceParamsSchema),
-  validate("query", BookingContactSchema),
-  async (context) => {
-    const { reference } = context.req.valid("param");
-    const { contact_email } = context.req.valid("query");
-
-    const booking = await findBookingByReferenceAndEmail(context.env.DB, { reference, contactEmail: contact_email });
-
-    if (booking === undefined) {
-      return context.json({ error: "Booking not found" }, 404);
-    }
-
-    const responseBody: BookingLookupResponse = booking;
-    return context.json(responseBody);
-  },
-);
-
-bookingRouter.post(
-  "/:reference/payment",
-  rateLimit("payment"),
-  validate("param", BookingReferenceParamsSchema),
-  validate("json", BookingContactSchema),
-  async (context) => {
-    const { reference } = context.req.valid("param");
-    const { contact_email } = context.req.valid("json");
-
-    const result = await payBooking(context.env.DB, { reference, contactEmail: contact_email });
+const bookingRouter = new Hono<{ Bindings: Env }>()
+  .post("/", rateLimit("booking"), validate("json", CreateBookingRequestSchema), async (context) => {
+    const result = await createBooking(context.env.DB, context.req.valid("json"));
 
     if (!result.ok) {
-      const { status, message } = PAYMENT_ERRORS[result.error];
+      const { status, message } = BOOKING_ERRORS[result.error];
       return context.json({ error: message }, status);
     }
 
-    const responseBody: BookingPaymentResponse = result.booking;
-    return context.json(responseBody);
-  },
-);
+    const responseBody: CreateBookingResponse = result.booking;
+    return context.json(responseBody, 201);
+  })
+  .get(
+    "/:reference",
+    validate("param", BookingReferenceParamsSchema),
+    validate("query", BookingContactSchema),
+    async (context) => {
+      const { reference } = context.req.valid("param");
+      const { contact_email } = context.req.valid("query");
+
+      const booking = await findBookingByReferenceAndEmail(context.env.DB, { reference, contactEmail: contact_email });
+
+      if (booking === undefined) {
+        return context.json({ error: "Booking not found" }, 404);
+      }
+
+      const responseBody: BookingLookupResponse = booking;
+      return context.json(responseBody, 200);
+    },
+  )
+  .post(
+    "/:reference/payment",
+    rateLimit("payment"),
+    validate("param", BookingReferenceParamsSchema),
+    validate("json", BookingContactSchema),
+    async (context) => {
+      const { reference } = context.req.valid("param");
+      const { contact_email } = context.req.valid("json");
+
+      const result = await payBooking(context.env.DB, { reference, contactEmail: contact_email });
+
+      if (!result.ok) {
+        const { status, message } = PAYMENT_ERRORS[result.error];
+        return context.json({ error: message }, status);
+      }
+
+      const responseBody: BookingPaymentResponse = result.booking;
+      return context.json(responseBody, 200);
+    },
+  );
 
 export default bookingRouter;
