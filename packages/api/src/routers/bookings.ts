@@ -8,6 +8,7 @@ import {
   type BookingPaymentResponse,
   type BookingResponse,
 } from "@shuttle/shared";
+import { rateLimit } from "../middleware/rate-limit";
 import { validate } from "../middleware/validate";
 import { findBookingByReferenceAndEmail } from "../repositories/bookings";
 import { createBooking, payBooking, type BookingError, type PaymentError } from "../services/bookings";
@@ -30,7 +31,7 @@ const PAYMENT_ERRORS: Record<PaymentError, { status: ContentfulStatusCode; messa
 
 const bookingRouter = new Hono<{ Bindings: Env }>();
 
-bookingRouter.post("/", validate("json", BookingRequestSchema), async (context) => {
+bookingRouter.post("/", rateLimit("booking"), validate("json", BookingRequestSchema), async (context) => {
   const result = await createBooking(context.env.DB, context.req.valid("json"));
 
   if (!result.ok) {
@@ -63,6 +64,7 @@ bookingRouter.get(
 
 bookingRouter.post(
   "/:reference/payment",
+  rateLimit("payment"),
   validate("param", BookingReferenceParamsSchema),
   validate("json", BookingContactSchema),
   async (context) => {
