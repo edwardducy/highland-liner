@@ -137,6 +137,8 @@ const ContactEmailSchema = z.email("Enter a valid email, like juan@example.com")
 const PassengerTypeSchema = z.enum(PASSENGER_TYPES);
 export type PassengerType = z.infer<typeof PassengerTypeSchema>;
 
+export const MAX_SEATS_PER_BOOKING = 10;
+
 const PassengerSchema = z.object({
   passenger_name: z.string().trim().min(1, "Required"),
   passenger_type: PassengerTypeSchema,
@@ -154,6 +156,7 @@ export const CreateBookingRequestSchema = z
     passengers: z
       .array(PassengerSchema)
       .min(1, "Add at least one passenger")
+      .max(MAX_SEATS_PER_BOOKING, `Book up to ${MAX_SEATS_PER_BOOKING} seats at a time`)
       .refine(
         (passengers) => {
           const seatNumbers = passengers.map((passenger) => passenger.seat_number);
