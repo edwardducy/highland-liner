@@ -1,9 +1,24 @@
 import { Plus } from "lucide-react";
+import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { QUESTIONS } from "@/content/questions";
 
 export function GoodToKnow() {
   const location = useLocation();
+
+  useEffect(() => {
+    const id = location.hash.slice(1);
+
+    if (id === "") {
+      return;
+    }
+
+    const element = document.getElementById(id);
+
+    if (element instanceof HTMLDetailsElement) {
+      element.open = true;
+    }
+  }, [location.hash]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -11,7 +26,6 @@ export function GoodToKnow() {
         <details
           key={item.id}
           id={item.id}
-          open={location.hash === `#${item.id}`}
           className="group scroll-mt-6 rounded-2xl bg-white ring-1 ring-slate-900/5"
         >
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">

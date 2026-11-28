@@ -1,4 +1,5 @@
 export const BUS_CLASS_FEATURES = [
+  "Aircon & reclining seats",
   "Comfort room on board",
   "No rest stops",
   "More legroom",
@@ -10,16 +11,25 @@ export const BUS_CLASSES = [
   {
     name: "Regular Aircon",
     seatsPerRow: 4,
-    includedFeatures: [],
+    seatLayout: "2×2",
+    includedFeatures: ["Aircon & reclining seats"],
   },
   {
     name: "Deluxe",
     seatsPerRow: 4,
-    includedFeatures: ["Comfort room on board", "No rest stops", "More legroom", "USB charging"],
+    seatLayout: "2×2",
+    includedFeatures: [
+      "Aircon & reclining seats",
+      "Comfort room on board",
+      "No rest stops",
+      "More legroom",
+      "USB charging",
+    ],
   },
   {
     name: "First Class",
     seatsPerRow: 3,
+    seatLayout: "2×1",
     includedFeatures: BUS_CLASS_FEATURES,
   },
 ] as const;

@@ -25,7 +25,11 @@ export function Footer() {
           </p>
         </div>
 
-        <FooterColumn title="Book">
+        <FooterColumn
+          title="Book"
+          className="col-span-2 sm:col-span-1"
+          listClassName="flex-row gap-x-6 sm:flex-col sm:gap-1"
+        >
           <FooterLink to="/">Search trips</FooterLink>
           <FooterLink to="/find-booking">Find my booking</FooterLink>
         </FooterColumn>
@@ -61,7 +65,12 @@ export function Footer() {
             {PHOTO_CREDITS.map((photo, index) => (
               <span key={photo.photographer}>
                 {index > 0 && ", "}
-                <a href={photo.photographerUrl} className="underline hover:text-white">
+                <a
+                  href={photo.photographerUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-white"
+                >
                   {photo.photographer}
                 </a>
               </span>
@@ -74,11 +83,23 @@ export function Footer() {
   );
 }
 
-function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+type FooterColumnProps = {
+  title: string;
+  className?: string;
+  listClassName?: string;
+  children: ReactNode;
+};
+
+function FooterColumn({
+  title,
+  className = "",
+  listClassName = "flex-col gap-1",
+  children,
+}: FooterColumnProps) {
   return (
-    <nav aria-label={title}>
+    <nav aria-label={title} className={className}>
       <p className="text-sm font-semibold text-white">{title}</p>
-      <ul className="mt-3 flex flex-col gap-2 text-sm">{children}</ul>
+      <ul className={`mt-2.5 flex text-sm ${listClassName}`}>{children}</ul>
     </nav>
   );
 }
@@ -86,7 +107,7 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
 function FooterLink({ to, children }: { to: string; children: ReactNode }) {
   return (
     <li>
-      <Link to={to} className="text-brand-100 hover:text-white hover:underline">
+      <Link to={to} className="inline-block py-1 text-brand-100 hover:text-white hover:underline">
         {children}
       </Link>
     </li>

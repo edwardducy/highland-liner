@@ -12,7 +12,7 @@ export function SwipeDots({ count, visibleIndex, className = "" }: SwipeDotsProp
       {indexes.map((index) => (
         <span
           key={index}
-          className={`h-1.5 rounded-full transition-all ${index === visibleIndex ? "w-5 bg-slate-800" : "w-1.5 bg-slate-300"}`}
+          className={`h-1.5 rounded-full transition-all ${index === visibleIndex ? "w-5 bg-brand-700" : "w-1.5 bg-brand-900/15"}`}
         />
       ))}
     </div>

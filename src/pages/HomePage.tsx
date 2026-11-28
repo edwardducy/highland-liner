@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import type { RouteSummary, TripSearchQuery } from "#shared/schemas";
 import { getPhilippineDate } from "#shared/time";
@@ -25,9 +25,20 @@ export function HomePage() {
   const [search, setSearch] = useState<TripSearchQuery>(() =>
     getInitialSearch(searchParams, today),
   );
+  const [isSearchHighlighted, setIsSearchHighlighted] = useState(false);
+
+  useEffect(() => {
+    if (!isSearchHighlighted) {
+      return;
+    }
+
+    const timer = setTimeout(() => setIsSearchHighlighted(false), 1100);
+    return () => clearTimeout(timer);
+  }, [isSearchHighlighted]);
 
   function chooseRoute(route: RouteSummary) {
     setSearch({ ...search, from: route.from.slug, to: route.to.slug });
+    setIsSearchHighlighted(true);
     document.getElementById("search")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
@@ -36,7 +47,7 @@ export function HomePage() {
       <PageTitle title="Bus tickets to Baguio, Banaue and Sagada" />
 
       <section className="relative isolate">
-        <div className="absolute inset-x-0 top-0 -z-10 h-96 overflow-hidden sm:h-120 lg:h-136">
+        <div className="absolute inset-x-0 top-0 -z-10 h-104 overflow-hidden sm:h-124 lg:h-140">
           <img
             src={HERO_PHOTO.small}
             srcSet={`${HERO_PHOTO.small} 800w, ${HERO_PHOTO.large} 1600w`}
@@ -45,14 +56,15 @@ export function HomePage() {
             fetchPriority="high"
             className="h-full w-full object-cover object-[50%_70%]"
           />
-          <div className="absolute inset-0 bg-linear-to-b from-brand-950/80 via-brand-950/45 to-brand-950/55" />
+          <div className="absolute inset-0 bg-linear-to-b from-brand-950/75 via-brand-950/40 to-brand-950/25" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-cream via-cream/70 to-transparent" />
         </div>
 
         <div className="mx-auto max-w-6xl px-4 pt-24 pb-6 text-white sm:pt-32 lg:pt-40 lg:pb-9">
           <h1 className="max-w-[13ch] font-display text-[2.6rem] leading-none font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">
             Your seat to the highlands
           </h1>
-          <p className="mt-3 max-w-md font-medium [text-shadow:0_1px_8px_rgb(0_0_0/0.45)] sm:text-lg">
+          <p className="mt-3 max-w-md font-medium text-white/95 sm:text-lg">
             Daily buses from Manila to Baguio, Banaue and Sagada.
           </p>
         </div>
@@ -61,7 +73,7 @@ export function HomePage() {
           {stops.isPending && <Skeleton className="h-72 rounded-3xl bg-white lg:h-44" />}
 
           {stops.isError && (
-            <div className="flex flex-col items-start gap-3 rounded-3xl bg-white p-6 ring-1 ring-slate-900/5">
+            <div className="flex flex-col items-start gap-3 rounded-3xl bg-white p-6 shadow-xl shadow-brand-950/10 ring-1 ring-slate-900/5">
               <p className="text-slate-700">Couldn't load the stops. Check your connection.</p>
               <Button variant="outline" onClick={() => stops.refetch()}>
                 Try again
@@ -75,6 +87,7 @@ export function HomePage() {
               routes={routes.data ?? []}
               today={today}
               search={search}
+              isHighlighted={isSearchHighlighted}
               onSearchChange={setSearch}
             />
           )}
@@ -91,7 +104,7 @@ export function HomePage() {
         <HomeSection
           id="buses"
           title="Choose your bus"
-          description="Every bus has aircon and reclining seats."
+          description="Pick the space and comfort you want."
         >
           <BusClasses />
         </HomeSection>

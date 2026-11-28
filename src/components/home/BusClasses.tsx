@@ -28,8 +28,13 @@ function BusClassCards() {
             key={busClass.name}
             className="relative w-[78%] max-w-80 shrink-0 snap-start rounded-3xl bg-white p-5 ring-1 ring-slate-900/5"
           >
-            <h3 className="font-display text-xl font-bold">{busClass.name}</h3>
-            <p className="text-sm text-slate-500">{busClass.seatsPerRow} seats per row</p>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-xl font-bold">{busClass.name}</h3>
+              <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
+                {busClass.seatLayout}
+              </span>
+            </div>
+            <p className="mt-0.5 text-sm text-slate-500">{busClass.seatsPerRow} seats per row</p>
             <ul className="mt-4 flex flex-col gap-3 text-sm">
               {BUS_CLASS_FEATURES.map((feature) => {
                 const isIncluded = hasFeature(busClass, feature);
@@ -62,7 +67,12 @@ function BusClassTable() {
             <td />
             {BUS_CLASSES.map((busClass) => (
               <th key={busClass.name} scope="col" className="px-3 pt-5 pb-4 font-normal">
-                <span className="block font-display text-lg font-bold">{busClass.name}</span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="font-display text-lg font-bold">{busClass.name}</span>
+                  <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-800">
+                    {busClass.seatLayout}
+                  </span>
+                </span>
                 <span className="mt-0.5 block text-sm text-slate-500">
                   {busClass.seatsPerRow} seats per row
                 </span>
@@ -94,7 +104,7 @@ function BusClassTable() {
 function FeatureMark({ isIncluded }: { isIncluded: boolean }) {
   if (isIncluded) {
     return (
-      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
         <Check size={14} strokeWidth={3} aria-hidden="true" />
         <span className="sr-only">Yes</span>
       </span>

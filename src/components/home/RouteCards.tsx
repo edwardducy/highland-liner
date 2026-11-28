@@ -53,19 +53,19 @@ function RouteCard({ route, busClassNames, onSelect }: RouteCardProps) {
   const photo = getRoutePhoto(route.from.slug, route.to.slug);
 
   return (
-    <li className="group relative w-[78%] max-w-80 shrink-0 snap-start overflow-hidden rounded-3xl bg-white ring-1 ring-slate-900/5 has-focus-visible:ring-3 has-focus-visible:ring-brand-600/50 md:w-auto md:max-w-none">
-      <div className="relative grid">
+    <li className="group relative w-[78%] max-w-80 shrink-0 snap-start overflow-hidden rounded-3xl bg-white shadow-xs ring-1 ring-slate-900/5 transition-all hover:shadow-md active:scale-[0.99] has-focus-visible:ring-3 has-focus-visible:ring-brand-600/50 md:w-auto md:max-w-none">
+      <div className="relative grid overflow-hidden">
         {photo !== undefined ? (
           <img
             src={photo.src}
             alt={photo.description}
             loading="lazy"
-            className="col-start-1 row-start-1 aspect-[4/3] w-full object-cover"
+            className="col-start-1 row-start-1 aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
           <div className="col-start-1 row-start-1 aspect-[4/3] w-full bg-brand-800" />
         )}
-        <div className="col-start-1 row-start-1 flex items-end justify-between gap-3 self-end bg-linear-to-t from-brand-950/85 via-brand-950/50 to-transparent px-4 pt-14 pb-3.5 text-white">
+        <div className="relative col-start-1 row-start-1 flex items-end justify-between gap-3 self-end bg-linear-to-t from-brand-950/85 via-brand-950/50 to-transparent px-4 pt-14 pb-3.5 text-white">
           <div>
             <h3 className="font-display text-xl leading-tight font-bold">
               <button

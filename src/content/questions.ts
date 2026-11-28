@@ -12,7 +12,7 @@ export const QUESTIONS = [
   {
     id: "fare-discounts",
     topic: "Fare discounts",
-    question: "Student, senior and PWD fares",
+    question: "Do students, seniors and PWDs get a discount?",
     answer: `${DISCOUNT_PERCENT}% off. Choose the fare type for each passenger when you book, then show a valid ID when boarding. Without one, you pay the regular fare.`,
   },
   {
