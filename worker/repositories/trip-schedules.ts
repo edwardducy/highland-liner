@@ -21,6 +21,6 @@ export async function findActiveTripSchedules(database: D1Database): Promise<Act
     })
     .from(trip_schedules)
     .innerJoin(route_stops, eq(route_stops.route_id, trip_schedules.route_id))
-    .where(eq(trip_schedules.is_active, 1))
+    .where(eq(trip_schedules.is_active, true))
     .groupBy(trip_schedules.id);
 }

@@ -8,33 +8,29 @@ import {
   TripStopsQuerySchema,
 } from "#shared/schemas";
 import { validate } from "../middleware/validate";
-import { findStopIdBySlug } from "../repositories/stops";
-import { findTakenSeatsByTripId } from "../repositories/tickets";
-import { findSeatLayoutByTripId } from "../repositories/trips";
-import { findTripDetails, getTripSearchResults } from "../services/trips";
-import { getStartAndEndOfDay } from "../utils/time";
+import {
+  findTripDetails,
+  getTripSearchResults,
+  getTripSeats,
+  type TripLookupError,
+} from "../services/trips";
+
+const TRIP_ERRORS: Record<TripLookupError, { status: 404; message: string }> = {
+  stop_not_found: { status: 404, message: "Stop not found" },
+  trip_not_found: { status: 404, message: "Trip not found" },
+};
 
 const tripRouter = new Hono<{ Bindings: Env }>()
   .get("/", validate("query", TripSearchQuerySchema), async (context) => {
     const { from, to, date } = context.req.valid("query");
+    const result = await getTripSearchResults(context.env.DB, from, to, date);
 
-    const fromStopId = await findStopIdBySlug(context.env.DB, from);
-    const toStopId = await findStopIdBySlug(context.env.DB, to);
-
-    if (fromStopId === undefined || toStopId === undefined) {
-      return context.json({ error: "Stop not found" }, 404);
+    if (!result.ok) {
+      const { status, message } = TRIP_ERRORS[result.error];
+      return context.json({ error: message }, status);
     }
 
-    const { dayStart, dayEnd } = getStartAndEndOfDay(date);
-
-    const trips = await getTripSearchResults(context.env.DB, {
-      fromStopId,
-      toStopId,
-      dayStart,
-      dayEnd,
-    });
-
-    const responseBody: TripSearchResponse = { trips };
+    const responseBody: TripSearchResponse = { trips: result.trips };
     return context.json(responseBody, 200);
   })
   .get(
@@ -44,36 +40,27 @@ const tripRouter = new Hono<{ Bindings: Env }>()
     async (context) => {
       const { tripId } = context.req.valid("param");
       const { from, to } = context.req.valid("query");
+      const result = await findTripDetails(context.env.DB, tripId, from, to);
 
-      const fromStopId = await findStopIdBySlug(context.env.DB, from);
-      const toStopId = await findStopIdBySlug(context.env.DB, to);
-
-      if (fromStopId === undefined || toStopId === undefined) {
-        return context.json({ error: "Stop not found" }, 404);
+      if (!result.ok) {
+        const { status, message } = TRIP_ERRORS[result.error];
+        return context.json({ error: message }, status);
       }
 
-      const trip = await findTripDetails(context.env.DB, tripId, fromStopId, toStopId);
-
-      if (trip === undefined) {
-        return context.json({ error: "Trip not found" }, 404);
-      }
-
-      const responseBody: TripDetailsResponse = trip;
+      const responseBody: TripDetailsResponse = result.trip;
       return context.json(responseBody, 200);
     },
   )
   .get("/:tripId/seats", validate("param", TripIdParamsSchema), async (context) => {
     const { tripId } = context.req.valid("param");
+    const result = await getTripSeats(context.env.DB, tripId);
 
-    const layout = await findSeatLayoutByTripId(context.env.DB, tripId);
-
-    if (layout === undefined) {
-      return context.json({ error: "Trip not found" }, 404);
+    if (!result.ok) {
+      const { status, message } = TRIP_ERRORS[result.error];
+      return context.json({ error: message }, status);
     }
 
-    const takenSeats = await findTakenSeatsByTripId(context.env.DB, tripId);
-
-    const responseBody: TripSeatsResponse = { layout, taken_seats: takenSeats };
+    const responseBody: TripSeatsResponse = result.seats;
     return context.json(responseBody, 200);
   });
 

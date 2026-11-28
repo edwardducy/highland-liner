@@ -1,17 +1,27 @@
-import type { TripSearchResult } from "#shared/schemas";
+import type { TripSearchResult, TripSeatsResponse } from "#shared/schemas";
 import { getPhilippineDate } from "#shared/time";
+import { findStopIdBySlug } from "../repositories/stops";
+import { findTakenSeatsByTripId } from "../repositories/tickets";
 import { findActiveTripSchedules } from "../repositories/trip-schedules";
 import {
+  findSeatLayoutByTripId,
   findTripBetweenStops,
   saveMissingTrips,
   searchTrips,
-  type TripSearchFilters,
   type TripSearchRow,
 } from "../repositories/trips";
-import { addDays, addMinutes, parsePhilippineDateTime, toDatabaseTimestamp } from "../utils/time";
+import {
+  addDays,
+  addMinutes,
+  getStartAndEndOfDay,
+  parsePhilippineDateTime,
+  toDatabaseTimestamp,
+} from "../utils/time";
 import { getPaymentDueAt, isBookingOpen } from "./bookings";
 
 const DAYS_AHEAD = 7;
+
+export type TripLookupError = "stop_not_found" | "trip_not_found";
 
 export async function createUpcomingTrips(database: D1Database, now: number): Promise<number> {
   const schedules = await findActiveTripSchedules(database);
@@ -38,29 +48,76 @@ export async function createUpcomingTrips(database: D1Database, now: number): Pr
   return saveMissingTrips(database, newTrips);
 }
 
+type SearchTripsResult =
+  | { ok: true; trips: TripSearchResult[] }
+  | { ok: false; error: "stop_not_found" };
+
 export async function getTripSearchResults(
   database: D1Database,
-  filters: TripSearchFilters,
-): Promise<TripSearchResult[]> {
-  const rows = await searchTrips(database, filters);
+  from: string,
+  to: string,
+  date: string,
+): Promise<SearchTripsResult> {
+  const [fromStopId, toStopId] = await Promise.all([
+    findStopIdBySlug(database, from),
+    findStopIdBySlug(database, to),
+  ]);
+
+  if (fromStopId === undefined || toStopId === undefined) {
+    return { ok: false, error: "stop_not_found" };
+  }
+
+  const { dayStart, dayEnd } = getStartAndEndOfDay(date);
+  const rows = await searchTrips(database, { fromStopId, toStopId, dayStart, dayEnd });
   const paymentDueAt = getPaymentDueAt(Date.now());
 
-  return rows.map((row) => toTripSearchResult(row, paymentDueAt));
+  return { ok: true, trips: rows.map((row) => toTripSearchResult(row, paymentDueAt)) };
 }
+
+type FindTripDetailsResult =
+  | { ok: true; trip: TripSearchResult }
+  | { ok: false; error: TripLookupError };
 
 export async function findTripDetails(
   database: D1Database,
   tripId: number,
-  fromStopId: number,
-  toStopId: number,
-): Promise<TripSearchResult | undefined> {
+  from: string,
+  to: string,
+): Promise<FindTripDetailsResult> {
+  const [fromStopId, toStopId] = await Promise.all([
+    findStopIdBySlug(database, from),
+    findStopIdBySlug(database, to),
+  ]);
+
+  if (fromStopId === undefined || toStopId === undefined) {
+    return { ok: false, error: "stop_not_found" };
+  }
+
   const row = await findTripBetweenStops(database, tripId, fromStopId, toStopId);
 
   if (row === undefined) {
-    return undefined;
+    return { ok: false, error: "trip_not_found" };
   }
 
-  return toTripSearchResult(row, getPaymentDueAt(Date.now()));
+  return { ok: true, trip: toTripSearchResult(row, getPaymentDueAt(Date.now())) };
+}
+
+type FindTripSeatsResult =
+  | { ok: true; seats: TripSeatsResponse }
+  | { ok: false; error: "trip_not_found" };
+
+export async function getTripSeats(
+  database: D1Database,
+  tripId: number,
+): Promise<FindTripSeatsResult> {
+  const layout = await findSeatLayoutByTripId(database, tripId);
+
+  if (layout === undefined) {
+    return { ok: false, error: "trip_not_found" };
+  }
+
+  const takenSeats = await findTakenSeatsByTripId(database, tripId);
+  return { ok: true, seats: { layout, taken_seats: takenSeats } };
 }
 
 function toTripSearchResult(

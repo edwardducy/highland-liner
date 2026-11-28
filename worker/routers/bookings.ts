@@ -9,10 +9,10 @@ import {
 } from "#shared/schemas";
 import { rateLimit } from "../middleware/rate-limit";
 import { validate } from "../middleware/validate";
-import { findBookingByReferenceAndEmail } from "../repositories/bookings";
 import {
   type BookingError,
   createBooking,
+  findBooking,
   type PaymentError,
   payBooking,
 } from "../services/bookings";
@@ -60,7 +60,7 @@ const bookingRouter = new Hono<{ Bindings: Env }>()
       const { reference } = context.req.valid("param");
       const { contact_email } = context.req.valid("query");
 
-      const booking = await findBookingByReferenceAndEmail(context.env.DB, {
+      const booking = await findBooking(context.env.DB, {
         reference,
         contactEmail: contact_email,
       });

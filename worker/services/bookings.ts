@@ -1,10 +1,12 @@
 import { getTicketPrice, sumTicketPrices } from "#shared/prices";
 import type {
+  BookingLookupResponse,
   BookingPaymentResponse,
   CreateBookingRequest,
   CreateBookingResponse,
   TripStatus,
 } from "#shared/schemas";
+import { PAYMENT_WINDOW_MINUTES } from "#shared/time";
 import {
   type BookingLookup,
   confirmBooking,
@@ -15,9 +17,8 @@ import { findFarePrice } from "../repositories/fares";
 import { findStopIdBySlug } from "../repositories/stops";
 import { findTripById } from "../repositories/trips";
 import { generateBookingReference } from "../utils/reference";
-import { toDatabaseTimestamp } from "../utils/time";
+import { addMinutes, toDatabaseTimestamp } from "../utils/time";
 
-const PAYMENT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_REFERENCE_ATTEMPTS = 3;
 
 export type BookingError =
@@ -35,7 +36,7 @@ type TripBookingState = {
 };
 
 export function getPaymentDueAt(now: number): string {
-  return toDatabaseTimestamp(now + PAYMENT_WINDOW_MS);
+  return toDatabaseTimestamp(addMinutes(now, PAYMENT_WINDOW_MINUTES));
 }
 
 export function isBookingOpen(trip: TripBookingState, paymentDueAt: string): boolean {
@@ -60,8 +61,10 @@ export async function createBooking(
     return { ok: false, error: "trip_not_found" };
   }
 
-  const fromStopId = await findStopIdBySlug(database, request.from);
-  const toStopId = await findStopIdBySlug(database, request.to);
+  const [fromStopId, toStopId] = await Promise.all([
+    findStopIdBySlug(database, request.from),
+    findStopIdBySlug(database, request.to),
+  ]);
 
   if (fromStopId === undefined || toStopId === undefined) {
     return { ok: false, error: "stop_not_found" };
@@ -134,6 +137,13 @@ export async function createBooking(
   }
 
   throw new Error("Could not create a unique booking reference");
+}
+
+export async function findBooking(
+  database: D1Database,
+  lookup: BookingLookup,
+): Promise<BookingLookupResponse | undefined> {
+  return findBookingByReferenceAndEmail(database, lookup);
 }
 
 export type PaymentError =

@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import { HTTPException } from "hono/http-exception";
 import type { HealthResponse } from "#shared/schemas";
 import { expireOverdueBookings } from "./repositories/bookings";
 import { checkDatabase } from "./repositories/health";
@@ -27,10 +26,6 @@ export type AppType = typeof app;
 app.notFound((context) => context.json({ error: "Not found" }, 404));
 
 app.onError((error, context) => {
-  if (error instanceof HTTPException) {
-    return context.json({ error: error.message }, error.status);
-  }
-
   console.error(error);
   return context.json({ error: "Something went wrong" }, 500);
 });

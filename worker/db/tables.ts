@@ -49,7 +49,7 @@ export const trip_schedules = sqliteTable("trip_schedules", {
   route_id: integer().notNull(),
   bus_id: integer().notNull(),
   departure_time: text().notNull(),
-  is_active: integer().notNull().default(1),
+  is_active: integer({ mode: "boolean" }).notNull().default(true),
 });
 
 export const trips = sqliteTable("trips", {
@@ -84,7 +84,7 @@ export const staff = sqliteTable("staff", {
   name: text().notNull(),
   email: text().notNull(),
   role: text({ enum: ["admin", "agent"] }).notNull(),
-  is_active: integer().notNull().default(1),
+  is_active: integer({ mode: "boolean" }).notNull().default(true),
   created_at: text().notNull().default(currentTimestamp),
 });
 
