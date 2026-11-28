@@ -1,6 +1,5 @@
 import { type FormEvent, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
-import { DISCOUNT_PERCENT } from "#shared/prices";
 import type { BookingLookupResponse } from "#shared/schemas";
 import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
 import {
@@ -13,7 +12,7 @@ import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { useCurrentTime } from "@/hooks/useCurrentTime";
 import { usePayBooking } from "@/queries/bookings";
-import { isPaymentOverdue } from "@/utils/bookings";
+import { getFareFromTickets, isPaymentOverdue } from "@/utils/bookings";
 import { formatPeso } from "@/utils/prices";
 import { getPlaceName } from "@/utils/stops";
 import { formatCountdown } from "@/utils/time";
@@ -159,15 +158,4 @@ function Payment({ booking, contactEmail }: PaymentProps) {
       </form>
     </CheckoutPage>
   );
-}
-
-function getFareFromTickets(tickets: BookingLookupResponse["tickets"]): number {
-  const regularTicket = tickets.find((ticket) => ticket.passenger_type === "regular");
-
-  if (regularTicket !== undefined) {
-    return regularTicket.price_centavos;
-  }
-
-  const firstPrice = tickets[0]?.price_centavos ?? 0;
-  return Math.round((firstPrice * 100) / (100 - DISCOUNT_PERCENT));
 }

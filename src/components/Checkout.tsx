@@ -82,7 +82,7 @@ export function CheckoutPage({
             <div className="border-t border-slate-200 px-6 py-5">
               {hasSeats ? (
                 <>
-                  <p className="font-semibold">
+                  <p className="mb-3 font-semibold">
                     {getSeatsLabel(passengers.map((passenger) => passenger.seat_number))}
                   </p>
                   <FareLines fareCentavos={fareCentavos} passengers={passengers} />
@@ -194,14 +194,14 @@ type FareLinesProps = {
   passengers: FarePassenger[];
 };
 
-function FareLines({ fareCentavos, passengers }: FareLinesProps) {
+export function FareLines({ fareCentavos, passengers }: FareLinesProps) {
   const seatWord = passengers.length === 1 ? "seat" : "seats";
   const discountedPassengers = passengers.filter(
     (passenger) => passenger.passenger_type !== "regular",
   );
 
   return (
-    <ul className="mt-3 flex flex-col gap-2 text-slate-600">
+    <ul className="flex flex-col gap-2 text-slate-600">
       <li className="flex justify-between gap-4">
         <span>
           {passengers.length} {seatWord} × {formatPeso(fareCentavos)}
