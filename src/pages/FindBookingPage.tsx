@@ -4,10 +4,10 @@ import { useNavigate } from "react-router";
 import { BOOKING_REFERENCE_PREFIX } from "#shared/references";
 import { BookingContactSchema, BookingReferenceParamsSchema } from "#shared/schemas";
 import type { BookingPageState } from "@/components/BookingLoader";
+import { cardClassName } from "@/components/Checkout";
 import { Field, inputClassName } from "@/components/Field";
 import { PageTitle } from "@/components/PageTitle";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { bookingQueryOptions } from "@/queries/bookings";
 
 type FieldErrors = {
@@ -30,7 +30,7 @@ export function FindBookingPage() {
     setSubmitError(null);
 
     const referenceResult = BookingReferenceParamsSchema.safeParse({
-      reference: addReferencePrefix(reference),
+      reference: `${BOOKING_REFERENCE_PREFIX}${reference.trim()}`,
     });
     const emailResult = BookingContactSchema.safeParse({ contact_email: email });
 
@@ -58,74 +58,78 @@ export function FindBookingPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-8">
+    <div className="mx-auto max-w-md px-4 pt-10 pb-20 sm:pt-16">
       <PageTitle title="Find my booking" />
-      <div>
-        <h1 className="text-2xl font-bold">Find my booking</h1>
-        <p className="text-slate-700">
-          See your ticket, pay for a booking you started, or check if your trip is delayed.
-        </p>
-      </div>
-
-      <Card>
-        <CardContent>
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-            <Field id="reference" label="Booking reference" error={errors.reference}>
-              <input
-                id="reference"
-                autoCapitalize="characters"
-                autoComplete="off"
-                placeholder={`${BOOKING_REFERENCE_PREFIX}7K2MX`}
-                value={reference}
-                onChange={(event) => {
-                  setReference(event.target.value);
-                  setErrors({ ...errors, reference: undefined });
-                }}
-                aria-invalid={errors.reference !== undefined}
-                className={inputClassName}
-              />
-            </Field>
-            <Field id="contact-email" label="Email used when booking" error={errors.email}>
-              <input
-                id="contact-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  setErrors({ ...errors, email: undefined });
-                }}
-                aria-invalid={errors.email !== undefined}
-                className={inputClassName}
-              />
-            </Field>
-
-            {submitError !== null && (
-              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
-                {submitError}
-              </p>
-            )}
-
-            <Button type="submit" disabled={isSearching}>
-              {isSearching ? "Looking for your booking…" : "Find booking"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      <p className="text-sm text-slate-600">
-        Your booking reference starts with {BOOKING_REFERENCE_PREFIX} and is shown on your ticket.
+      <h1 className="font-display text-2xl font-bold tracking-tight">Find my booking</h1>
+      <p className="mt-1 text-slate-600">
+        See your ticket, pay for a booking you started, or check if your trip is delayed.
       </p>
+
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className={`mt-6 flex flex-col gap-4 p-5 sm:p-6 ${cardClassName}`}
+      >
+        <Field id="reference" label="Booking reference" error={errors.reference}>
+          <div className={prefixedInputClassName}>
+            <span className="pl-3.5 font-medium text-slate-500">{BOOKING_REFERENCE_PREFIX}</span>
+            <input
+              id="reference"
+              autoCapitalize="characters"
+              autoComplete="off"
+              value={reference}
+              onChange={(event) => {
+                setReference(removeReferencePrefix(event.target.value));
+                setErrors({ ...errors, reference: undefined });
+              }}
+              aria-invalid={errors.reference !== undefined}
+              className="h-full min-w-0 flex-1 bg-transparent pr-3.5 pl-0.5 text-base tracking-wider uppercase outline-none"
+            />
+          </div>
+        </Field>
+        <Field id="contact-email" label="Email used when booking" error={errors.email}>
+          <input
+            id="contact-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setErrors({ ...errors, email: undefined });
+            }}
+            aria-invalid={errors.email !== undefined}
+            className={inputClassName}
+          />
+        </Field>
+
+        {submitError !== null && (
+          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+            {submitError}
+          </p>
+        )}
+
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isSearching}
+          className="mt-1 w-full bg-brand-700 hover:bg-brand-800"
+        >
+          {isSearching ? "Looking for your booking…" : "Find booking"}
+        </Button>
+      </form>
     </div>
   );
 }
 
-function addReferencePrefix(input: string): string {
-  const reference = input.trim().toUpperCase();
+const prefixedInputClassName =
+  "flex h-12 w-full items-center rounded-xl border border-input bg-white text-foreground shadow-xs transition-colors focus-within:border-brand-600 focus-within:ring-3 focus-within:ring-brand-600/20 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/15";
 
-  if (reference.startsWith(BOOKING_REFERENCE_PREFIX)) {
-    return reference;
+function removeReferencePrefix(input: string): string {
+  const upperCased = input.trimStart().toUpperCase();
+
+  if (upperCased.startsWith(BOOKING_REFERENCE_PREFIX)) {
+    return upperCased.slice(BOOKING_REFERENCE_PREFIX.length);
   }
 
-  return `${BOOKING_REFERENCE_PREFIX}${reference}`;
+  return upperCased;
 }
