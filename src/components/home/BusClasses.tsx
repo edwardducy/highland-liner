@@ -1,34 +1,7 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { getVisibleIndex, SwipeDots } from "@/components/home/SwipeDots";
-
-const FEATURES = [
-  "Comfort room on board",
-  "No rest stops",
-  "More legroom",
-  "USB charging",
-  "Wide seat with leg rest",
-];
-
-const BUS_CLASSES = [
-  {
-    name: "Regular Aircon",
-    seatsPerRow: 4,
-    includedFeatures: [],
-  },
-  {
-    name: "Deluxe",
-    seatsPerRow: 4,
-    includedFeatures: ["Comfort room on board", "No rest stops", "More legroom", "USB charging"],
-  },
-  {
-    name: "First Class",
-    seatsPerRow: 3,
-    includedFeatures: FEATURES,
-  },
-];
-
-type BusClass = (typeof BUS_CLASSES)[number];
+import { BUS_CLASS_FEATURES, BUS_CLASSES, type BusClass } from "@/content/busClasses";
 
 export function BusClasses() {
   return (
@@ -58,7 +31,7 @@ function BusClassCards() {
             <h3 className="font-display text-xl font-bold">{busClass.name}</h3>
             <p className="text-sm text-slate-500">{busClass.seatsPerRow} seats per row</p>
             <ul className="mt-4 flex flex-col gap-3 text-sm">
-              {FEATURES.map((feature) => {
+              {BUS_CLASS_FEATURES.map((feature) => {
                 const isIncluded = hasFeature(busClass, feature);
 
                 return (
@@ -98,7 +71,7 @@ function BusClassTable() {
           </tr>
         </thead>
         <tbody>
-          {FEATURES.map((feature) => (
+          {BUS_CLASS_FEATURES.map((feature) => (
             <tr key={feature} className="border-t border-slate-200">
               <th scope="row" className="py-3 pr-3 pl-6 text-left font-medium text-slate-700">
                 {feature}
