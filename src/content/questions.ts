@@ -1,4 +1,5 @@
 import { DISCOUNT_PERCENT } from "#shared/prices";
+import { PAYMENT_WINDOW_MINUTES } from "#shared/time";
 
 export const QUESTIONS = [
   {
@@ -18,8 +19,7 @@ export const QUESTIONS = [
     id: "paying",
     topic: "Paying",
     question: "How long do I have to pay?",
-    answer:
-      "15 minutes after you choose your seats. Your seats are held until then, and released if the booking isn't paid.",
+    answer: `${PAYMENT_WINDOW_MINUTES} minutes after you choose your seats. Your seats are held until then, and released if the booking isn't paid.`,
   },
   {
     id: "baggage",

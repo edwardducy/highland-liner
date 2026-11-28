@@ -1,6 +1,6 @@
 import { Bus, Check } from "lucide-react";
 import { BOOKING_REFERENCE_PREFIX } from "#shared/references";
-import { getPhilippineDate } from "#shared/time";
+import { getPhilippineDate, PAYMENT_WINDOW_MINUTES } from "#shared/time";
 import { LogoMark } from "@/components/Logo";
 import { QrCode } from "@/components/QrCode";
 import { addDaysToDate, formatMonthAndDay } from "@/utils/time";
@@ -9,7 +9,7 @@ const SAMPLE_REFERENCE = `${BOOKING_REFERENCE_PREFIX}7K2MX`;
 
 const STEPS = [
   { title: "Pick your exact seat", detail: "on the bus layout." },
-  { title: "Pay within 15 minutes", detail: "with GCash, Maya or a card." },
+  { title: `Pay within ${PAYMENT_WINDOW_MINUTES} minutes`, detail: "with GCash, Maya or a card." },
   { title: "Show the QR code when you board.", detail: "No printing, no counter." },
 ];
 
@@ -84,18 +84,18 @@ function BoardingPass() {
       </div>
 
       <div className="flex items-end justify-between gap-2 px-4 pt-3">
-        <PassPlace label="From" name="Cubao" align="left" />
+        <PassPlace label="From" name="Cubao" />
         <Bus size={20} className="mb-0.5 shrink-0 text-brand-200" />
         <PassPlace label="To" name="Baguio" align="right" />
       </div>
 
       <div className="flex justify-between gap-2 px-4 pt-3.5">
-        <PassField label="Departs" value="10:00 PM" align="left" />
-        <PassField label="Seat" value="12" align="left" />
+        <PassField label="Departs" value="10:00 PM" />
+        <PassField label="Seat" value="12" />
         <PassField label="Class" value="Deluxe" align="right" />
       </div>
       <div className="flex justify-between gap-2 px-4 pt-2.5 pb-4">
-        <PassField label="Passenger" value="Ana Santos" align="left" />
+        <PassField label="Passenger" value="Ana Santos" />
         <PassField label="Be there by" value="9:30 PM" align="right" />
       </div>
 
@@ -112,10 +112,10 @@ function BoardingPass() {
 type PassFieldProps = {
   label: string;
   value: string;
-  align: "left" | "right";
+  align?: "left" | "right";
 };
 
-function PassField({ label, value, align }: PassFieldProps) {
+function PassField({ label, value, align = "left" }: PassFieldProps) {
   return (
     <div className={align === "right" ? "text-right" : ""}>
       <p className="text-[9px] font-semibold tracking-wider text-brand-200 uppercase">{label}</p>
@@ -127,10 +127,10 @@ function PassField({ label, value, align }: PassFieldProps) {
 type PassPlaceProps = {
   label: string;
   name: string;
-  align: "left" | "right";
+  align?: "left" | "right";
 };
 
-function PassPlace({ label, name, align }: PassPlaceProps) {
+function PassPlace({ label, name, align = "left" }: PassPlaceProps) {
   return (
     <div className={align === "right" ? "text-right" : ""}>
       <p className="text-[9px] font-semibold tracking-wider text-brand-200 uppercase">{label}</p>
