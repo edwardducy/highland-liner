@@ -4,7 +4,7 @@ A full-stack bus reservation system and public demo for **Highland Liner**, a fi
 
 - **Author:** Prinz Edward L. Ducyogen
 - **Section:** BSCS4A
-- **Live Demo:** `[Live Demo URL Placeholder]` _(Production has not yet been updated with the latest commits on `main`.)_
+- **Live Demo:** https://shuttle-api.shuttle-api.workers.dev
 
 > [!NOTE]
 > All terminals, routes, schedules, fares, payments, and passengers are simulated for portfolio and academic demonstration purposes.
@@ -133,9 +133,14 @@ Chronological summary of the prompts and steering decisions recorded in the Clau
 
 ### 4. Highland Liner Rebrand & UI Redesign (Nov 27–28, 2026)
 
-- Selected the **Highland Liner** brand name and blue palette, added `shadcn/ui`, and expanded routes and bus classes (including `First Class`).
+- Selected the **Highland Liner** brand name and a green palette (blue is already common among Philippine bus liners), added `shadcn/ui`, and expanded routes and bus classes (including `First Class`).
 - Critiqued and rejected cluttered or unrealistic AI UI drafts across Home, Trip Results, Seat Map (removing airplane-like labels/driver icons and fixing CR placement), Checkout, Boarding Passes, and Find Booking.
 - Directed page-by-page redesigns and a final code-smell review.
+
+### 5. Production Release (Nov 28, 2026)
+
+- Reset the production D1 database to the current seed after backing it up, applied all five migrations, and added the next seven days of trips ahead of the nightly cron.
+- Deployed the worker and checked the live site on phone and desktop: trip search, the seat maps of all three bus classes, and the demo boarding passes.
 
 ## Editor's Note
 
