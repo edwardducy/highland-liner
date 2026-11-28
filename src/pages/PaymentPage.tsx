@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import type { BookingLookupResponse } from "#shared/schemas";
+import { PAYMENT_WINDOW_MINUTES } from "#shared/time";
 import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
 import {
   CheckoutPage,
@@ -12,7 +13,7 @@ import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { useCurrentTime } from "@/hooks/useCurrentTime";
 import { usePayBooking } from "@/queries/bookings";
-import { getFareFromTickets, isPaymentOverdue } from "@/utils/bookings";
+import { isPaymentOverdue } from "@/utils/bookings";
 import { formatPeso } from "@/utils/prices";
 import { getPlaceName } from "@/utils/stops";
 import { formatCountdown } from "@/utils/time";
@@ -73,8 +74,8 @@ function Payment({ booking, contactEmail }: PaymentProps) {
   if (isPaymentOverdue(booking, now)) {
     return (
       <PageMessage title="Time's up: your seats were released">
-        Booking {booking.reference} wasn't paid within 15 minutes, so other travelers can now book
-        those seats. Nothing was charged.
+        Booking {booking.reference} wasn't paid within {PAYMENT_WINDOW_MINUTES} minutes, so other
+        travelers can now book those seats. Nothing was charged.
       </PageMessage>
     );
   }
@@ -111,7 +112,7 @@ function Payment({ booking, contactEmail }: PaymentProps) {
         </p>
       }
       trip={checkoutTrip}
-      fareCentavos={getFareFromTickets(booking.tickets)}
+      fareCentavos={booking.fare_centavos}
       passengers={booking.tickets}
       formId={FORM_ID}
       buttonLabel={payLabel}

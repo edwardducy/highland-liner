@@ -7,6 +7,7 @@ import {
   bookings,
   bus_classes,
   buses,
+  fares,
   route_stops,
   routes,
   stops,
@@ -40,18 +41,38 @@ export async function saveBooking(
     ]);
     return "saved";
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
+    const conflict = classifyUniqueConflict(error);
 
-    if (message.includes("tickets.trip_id, tickets.seat_number")) {
-      return "seat_taken";
-    }
-
-    if (message.includes("bookings.reference")) {
-      return "reference_taken";
+    if (conflict !== null) {
+      return conflict;
     }
 
     throw error;
   }
+}
+
+// Cloudflare D1 surfaces SQLite UNIQUE constraint failures only through Error.message / cause.
+function classifyUniqueConflict(error: unknown): "seat_taken" | "reference_taken" | null {
+  const details = getErrorDetails(error);
+
+  if (details.includes("tickets.trip_id, tickets.seat_number")) {
+    return "seat_taken";
+  }
+
+  if (details.includes("bookings.reference")) {
+    return "reference_taken";
+  }
+
+  return null;
+}
+
+function getErrorDetails(error: unknown): string {
+  if (!(error instanceof Error)) {
+    return "";
+  }
+
+  const causeMessage = error.cause instanceof Error ? error.cause.message : "";
+  return `${error.message} ${causeMessage}`;
 }
 
 export async function expireOverdueBookings(database: D1Database, now: string): Promise<number> {
@@ -92,6 +113,7 @@ export async function findBookingByReferenceAndEmail(
       reference: bookings.reference,
       status: bookings.status,
       payment_due_at: bookings.payment_due_at,
+      fare_centavos: fares.price_centavos,
       from_stop: {
         name: fromStop.name,
         address: fromStop.address,
@@ -137,6 +159,15 @@ export async function findBookingByReferenceAndEmail(
     .innerJoin(
       toRouteStop,
       and(eq(toRouteStop.route_id, trips.route_id), eq(toRouteStop.stop_id, bookings.to_stop_id)),
+    )
+    .innerJoin(
+      fares,
+      and(
+        eq(fares.route_id, trips.route_id),
+        eq(fares.bus_class_id, buses.bus_class_id),
+        eq(fares.from_stop_id, bookings.from_stop_id),
+        eq(fares.to_stop_id, bookings.to_stop_id),
+      ),
     )
     .where(matchesReferenceAndEmail(lookup))
     .get();

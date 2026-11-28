@@ -7,7 +7,7 @@ import { LogoMark } from "@/components/Logo";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { QrCode } from "@/components/QrCode";
-import { ARRIVE_EARLY_MINUTES, getFareFromTickets, isPaymentOverdue } from "@/utils/bookings";
+import { ARRIVE_EARLY_MINUTES, isPaymentOverdue } from "@/utils/bookings";
 import { PASSENGER_TYPE_LABELS } from "@/utils/passengers";
 import { formatPeso } from "@/utils/prices";
 import { getMapLink, getPlaceName } from "@/utils/stops";
@@ -187,10 +187,7 @@ function PaidCard({ booking }: { booking: BookingLookupResponse }) {
         <span className="font-semibold tracking-wider">{booking.reference}</span>
       </div>
       <div className="border-t border-slate-200 px-5 py-4 sm:px-6">
-        <FareLines
-          fareCentavos={getFareFromTickets(booking.tickets)}
-          passengers={booking.tickets}
-        />
+        <FareLines fareCentavos={booking.fare_centavos} passengers={booking.tickets} />
       </div>
       <div className="flex items-baseline justify-between border-t border-slate-200 px-5 py-4 font-semibold sm:px-6">
         <span>Total paid</span>
@@ -216,23 +213,23 @@ function BoardingPass({ booking, ticket }: BoardingPassProps) {
           <LogoMark tileColor="fill-white" markColor="stroke-brand-700" className="size-6" />
           Highland Liner
         </span>
-        <PassField label="Date" value={formatShortDate(departureTime)} isRightAligned />
+        <PassField label="Date" value={formatShortDate(departureTime)} align="right" />
       </div>
       <div className="flex items-end justify-between gap-3 px-5 pt-4">
         <PassPlace label="From" name={getPlaceName(booking.from_stop.name)} />
-        <PassPlace label="To" name={getPlaceName(booking.to_stop.name)} isRightAligned />
+        <PassPlace label="To" name={getPlaceName(booking.to_stop.name)} align="right" />
       </div>
       <div className="grid grid-cols-3 gap-3 px-5 pt-4">
         <PassField label="Departs" value={formatTime(departureTime)} />
         <PassField label="Seat" value={String(ticket.seat_number)} />
-        <PassField label="Class" value={booking.trip.bus_class_name} isRightAligned />
+        <PassField label="Class" value={booking.trip.bus_class_name} align="right" />
       </div>
       <div className="flex justify-between gap-3 px-5 pt-3 pb-5">
         <PassField label="Passenger" value={ticket.passenger_name} />
         <PassField
           label="Fare"
           value={PASSENGER_TYPE_LABELS[ticket.passenger_type]}
-          isRightAligned
+          align="right"
         />
       </div>
       <div className="flex flex-col items-center bg-white px-5 pt-5 pb-4 text-slate-900">
@@ -248,12 +245,12 @@ function BoardingPass({ booking, ticket }: BoardingPassProps) {
 type PassFieldProps = {
   label: string;
   value: string;
-  isRightAligned?: boolean;
+  align?: "left" | "right";
 };
 
-function PassField({ label, value, isRightAligned = false }: PassFieldProps) {
+function PassField({ label, value, align = "left" }: PassFieldProps) {
   return (
-    <div className={`min-w-0 ${isRightAligned ? "text-right" : ""}`}>
+    <div className={`min-w-0 ${align === "right" ? "text-right" : ""}`}>
       <p className="text-[11px] font-semibold tracking-wider text-brand-200 uppercase">{label}</p>
       <p className="truncate font-semibold">{value}</p>
     </div>
@@ -263,12 +260,12 @@ function PassField({ label, value, isRightAligned = false }: PassFieldProps) {
 type PassPlaceProps = {
   label: string;
   name: string;
-  isRightAligned?: boolean;
+  align?: "left" | "right";
 };
 
-function PassPlace({ label, name, isRightAligned = false }: PassPlaceProps) {
+function PassPlace({ label, name, align = "left" }: PassPlaceProps) {
   return (
-    <div className={`min-w-0 ${isRightAligned ? "text-right" : ""}`}>
+    <div className={`min-w-0 ${align === "right" ? "text-right" : ""}`}>
       <p className="text-[11px] font-semibold tracking-wider text-brand-200 uppercase">{label}</p>
       <p className="truncate font-display text-3xl leading-tight font-extrabold">{name}</p>
     </div>

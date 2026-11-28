@@ -203,6 +203,7 @@ export const BookingLookupResponseSchema = z.object({
   reference: z.string(),
   status: z.enum(BOOKING_STATUSES),
   payment_due_at: z.string(),
+  fare_centavos: z.number().int(),
   total_centavos: z.number().int(),
   from_stop: BookingStopSchema,
   to_stop: BookingStopSchema,
