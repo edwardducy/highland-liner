@@ -8,7 +8,6 @@ export async function findAllStops(database: D1Database): Promise<Stop[]> {
     .select({
       slug: stops.slug,
       name: stops.name,
-      address: stops.address,
       city: stops.city,
       province: stops.province,
     })

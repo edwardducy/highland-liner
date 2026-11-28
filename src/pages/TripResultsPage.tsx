@@ -1,4 +1,4 @@
-import { ChevronRight, MapPin } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { type TripSearchQuery, TripSearchQuerySchema } from "#shared/schemas";
 import { getPhilippineDate } from "#shared/time";
@@ -39,7 +39,6 @@ function TripResults({ search }: { search: TripSearchQuery }) {
   const trips = useTripSearch(search);
   const today = getPhilippineDate(Date.now());
 
-  const fromStop = stops.data?.find((stop) => stop.slug === search.from);
   const fromPlace = getPlaceName(getStopName(stops.data, search.from));
   const toPlace = getPlaceName(getStopName(stops.data, search.to));
   const seatsQuery = new URLSearchParams({ from: search.from, to: search.to });
@@ -72,20 +71,9 @@ function TripResults({ search }: { search: TripSearchQuery }) {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pt-7 pb-16">
-        <div className="mb-5">
-          <h1 className="font-display text-2xl font-bold tracking-tight">
-            {getHeading(trips.data?.length, dayInWords)}
-          </h1>
-          {fromStop !== undefined && (
-            <div className="mt-2 flex gap-2 text-sm">
-              <MapPin size={16} className="mt-0.5 shrink-0 text-slate-500" aria-hidden="true" />
-              <div>
-                <p className="font-medium text-slate-900">Board at {fromStop.name}</p>
-                {fromStop.address !== "" && <p className="text-slate-600">{fromStop.address}</p>}
-              </div>
-            </div>
-          )}
-        </div>
+        <h1 className="mb-4 font-display text-2xl font-bold tracking-tight">
+          {getHeading(trips.data?.length, dayInWords)}
+        </h1>
 
         {trips.isPending && (
           <div

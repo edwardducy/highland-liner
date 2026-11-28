@@ -47,7 +47,7 @@ export function TripSearchFields({ stops, search, today }: TripSearchFieldsProps
           onChange={chooseFrom}
           className="md:pr-8"
         />
-        <span className="mx-4 border-t border-slate-200 md:mx-0 md:border-t-0 md:border-l" />
+        <span className="border-t border-slate-200 md:border-t-0 md:border-l" />
         <StopSelect
           id="to"
           label="To"
