@@ -85,3 +85,69 @@
     @apply font-sans;
   }
 }
+
+.ticket-stub-top {
+  mask-image:
+    radial-gradient(circle 12px at 0 100%, transparent 11.5px, #000 12px),
+    radial-gradient(circle 12px at 100% 100%, transparent 11.5px, #000 12px);
+  mask-position:
+    left bottom,
+    right bottom;
+  mask-size: 51% 100%;
+  mask-repeat: no-repeat;
+}
+
+.ticket-stub-bottom {
+  mask-image:
+    radial-gradient(circle 12px at 0 0, transparent 11.5px, #000 12px),
+    radial-gradient(circle 12px at 100% 0, transparent 11.5px, #000 12px);
+  mask-position:
+    left top,
+    right top;
+  mask-size: 51% 100%;
+  mask-repeat: no-repeat;
+}
+
+@media (min-width: 1024px) {
+  .ticket-stub-top {
+    mask-image:
+      radial-gradient(circle 12px at 100% 0, transparent 11.5px, #000 12px),
+      radial-gradient(circle 12px at 100% 100%, transparent 11.5px, #000 12px);
+    mask-position:
+      right top,
+      right bottom;
+    mask-size: 100% 51%;
+  }
+
+  .ticket-stub-bottom {
+    mask-image:
+      radial-gradient(circle 12px at 0 0, transparent 11.5px, #000 12px),
+      radial-gradient(circle 12px at 0 100%, transparent 11.5px, #000 12px);
+    mask-position:
+      left top,
+      left bottom;
+    mask-size: 100% 51%;
+  }
+}
+
+.pass-stub-top {
+  mask-image:
+    radial-gradient(circle 8px at 0 100%, transparent 7.5px, #000 8px),
+    radial-gradient(circle 8px at 100% 100%, transparent 7.5px, #000 8px);
+  mask-position:
+    left bottom,
+    right bottom;
+  mask-size: 51% 100%;
+  mask-repeat: no-repeat;
+}
+
+.pass-stub-bottom {
+  mask-image:
+    radial-gradient(circle 8px at 0 0, transparent 7.5px, #000 8px),
+    radial-gradient(circle 8px at 100% 0, transparent 7.5px, #000 8px);
+  mask-position:
+    left top,
+    right top;
+  mask-size: 51% 100%;
+  mask-repeat: no-repeat;
+}
