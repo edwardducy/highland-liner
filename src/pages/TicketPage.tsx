@@ -219,7 +219,7 @@ function BoardingPass({ booking, ticket }: BoardingPassProps) {
         <PassPlace label="From" name={getPlaceName(booking.from_stop.name)} />
         <PassPlace label="To" name={getPlaceName(booking.to_stop.name)} align="right" />
       </div>
-      <div className="grid grid-cols-3 gap-3 px-5 pt-4">
+      <div className="grid grid-cols-[auto_auto_1fr] gap-5 px-5 pt-4">
         <PassField label="Departs" value={formatTime(departureTime)} />
         <PassField label="Seat" value={String(ticket.seat_number)} />
         <PassField label="Class" value={booking.trip.bus_class_name} align="right" />
