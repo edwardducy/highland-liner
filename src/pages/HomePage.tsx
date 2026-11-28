@@ -89,6 +89,7 @@ export function HomePage() {
         )}
 
         <HomeSection
+          id="buses"
           title="Choose your bus"
           description="Every bus has aircon and reclining seats."
         >

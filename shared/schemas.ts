@@ -98,6 +98,7 @@ export type TripSeatsResponse = z.infer<typeof TripSeatsResponseSchema>;
 export const StopSchema = z.object({
   slug: StopSlugSchema,
   name: z.string(),
+  address: z.string(),
   city: z.string(),
   province: z.string(),
 });

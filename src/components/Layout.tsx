@@ -9,10 +9,10 @@ export function Layout() {
 
   const headerClassName = isOverPhoto
     ? "absolute inset-x-0 top-0 z-10 text-white"
-    : "border-b border-slate-900/10 bg-white text-brand-800";
+    : "bg-brand-900 text-white";
   const bookingLinkClassName = isOverPhoto
     ? "bg-white/15 backdrop-blur-sm hover:bg-white/25"
-    : "bg-brand-50 hover:bg-brand-100";
+    : "bg-white/15 hover:bg-white/25";
 
   return (
     <div className="flex min-h-screen flex-col bg-cream text-slate-900">
@@ -20,11 +20,11 @@ export function Layout() {
         <header className={headerClassName}>
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
             <Link to="/" aria-label="Highland Liner home" className="rounded-xl">
-              <Logo tone={isOverPhoto ? "light" : "dark"} />
+              <Logo tone="light" />
             </Link>
             <Link
               to="/find-booking"
-              className={`flex h-11 items-center gap-2 rounded-full px-3 text-sm sm:px-4 font-semibold whitespace-nowrap ${bookingLinkClassName}`}
+              className={`flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4 ${bookingLinkClassName}`}
             >
               <Ticket size={18} className="hidden sm:block" aria-hidden="true" />
               Find my booking

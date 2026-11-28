@@ -28,6 +28,17 @@ const MONTH_AND_DAY = new Intl.DateTimeFormat("en-PH", {
   timeZone: "Asia/Manila",
 });
 
+const DAY_IN_WORDS = new Intl.DateTimeFormat("en-PH", {
+  weekday: "long",
+  month: "short",
+  day: "numeric",
+  timeZone: "Asia/Manila",
+});
+
+export function formatDayInWords(date: string): string {
+  return DAY_IN_WORDS.format(new Date(`${date}T12:00:00+08:00`));
+}
+
 export function formatMonthAndDay(date: string): string {
   return MONTH_AND_DAY.format(new Date(`${date}T12:00:00+08:00`));
 }
