@@ -51,8 +51,8 @@ export function Footer() {
 
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-brand-200/80 sm:flex-row sm:justify-between sm:gap-8">
-          <p className="flex items-start gap-2">
-            <ShieldCheck size={16} className="shrink-0 text-brand-200" aria-hidden="true" />
+          <p className="flex items-center gap-3">
+            <ShieldCheck size={22} className="shrink-0 text-brand-200" aria-hidden="true" />
             We never ask for payment by remittance or to a personal GCash or Maya number.
           </p>
           <p>
