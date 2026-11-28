@@ -1,6 +1,8 @@
 import { ArrowLeftRight, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import type { Stop, TripSearchQuery } from "#shared/schemas";
+import { DatePicker } from "@/components/DatePicker";
+import { StopPicker } from "@/components/StopPicker";
 import { getPlaceName } from "@/utils/stops";
 import { addDaysToDate, formatCalendarDate } from "@/utils/time";
 import { getSearchPath } from "@/utils/trips";
@@ -67,23 +69,24 @@ export function TripSearchFields({ stops, search, today }: TripSearchFieldsProps
         </button>
       </div>
 
-      <div className="flex h-14 items-center rounded-xl bg-white pl-4">
-        <div className="relative flex flex-1 items-center gap-3 rounded-lg focus-within:ring-3 focus-within:ring-brand-600/25">
+      <div className="flex h-14 items-center rounded-xl bg-white pl-2">
+        <DatePicker
+          id="date"
+          ariaLabel="Date"
+          value={search.date}
+          min={today}
+          onChange={chooseDate}
+          align="start"
+          triggerClassName="flex h-full flex-1 items-center gap-3 rounded-xl px-2 text-left transition-colors hover:bg-slate-50 focus-visible:ring-3 focus-visible:ring-brand-600/25 data-popup-open:bg-slate-50"
+        >
           <CalendarDays size={18} className="shrink-0 text-slate-500" aria-hidden="true" />
-          <div aria-hidden="true">
-            <p className="text-xs text-slate-500">Date</p>
-            <p className="font-medium text-slate-900">{formatCalendarDate(search.date)}</p>
-          </div>
-          <input
-            type="date"
-            aria-label="Date"
-            value={search.date}
-            min={today}
-            onChange={(event) => chooseDate(event.target.value)}
-            onClick={(event) => event.currentTarget.showPicker()}
-            className="absolute inset-0 cursor-pointer opacity-0"
-          />
-        </div>
+          <span>
+            <span className="block text-xs text-slate-500">Date</span>
+            <span className="block font-medium text-slate-900">
+              {formatCalendarDate(search.date)}
+            </span>
+          </span>
+        </DatePicker>
 
         {canGoBack ? (
           <Link
@@ -123,25 +126,21 @@ type StopSelectProps = {
 };
 
 function StopSelect({ id, label, stops, value, onChange, className = "" }: StopSelectProps) {
+  const stop = stops.find((candidate) => candidate.slug === value);
+
   return (
-    <div
-      className={`flex h-14 min-w-0 flex-col justify-center rounded-xl px-4 focus-within:ring-3 focus-within:ring-brand-600/25 md:flex-1 ${className}`}
+    <StopPicker
+      id={id}
+      ariaLabel={label}
+      stops={stops}
+      value={value}
+      onChange={onChange}
+      triggerClassName={`flex h-14 min-w-0 flex-col justify-center rounded-xl px-4 text-left transition-colors hover:bg-slate-50 focus-visible:ring-3 focus-visible:ring-brand-600/25 data-popup-open:bg-slate-50 md:flex-1 ${className}`}
     >
-      <label htmlFor={id} className="text-xs text-slate-500">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="w-full cursor-pointer appearance-none truncate bg-transparent pr-12 font-medium text-slate-900 outline-none md:pr-0"
-      >
-        {stops.map((stop) => (
-          <option key={stop.slug} value={stop.slug}>
-            {getPlaceName(stop.name)}
-          </option>
-        ))}
-      </select>
-    </div>
+      <span className="text-xs text-slate-500">{label}</span>
+      <span className="w-full truncate pr-12 font-medium text-slate-900 md:pr-0">
+        {stop !== undefined ? getPlaceName(stop.name) : value}
+      </span>
+    </StopPicker>
   );
 }
