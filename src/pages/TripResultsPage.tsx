@@ -5,14 +5,14 @@ import { getPhilippineDate } from "#shared/time";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { TripRow } from "@/components/TripRow";
-import { getSearchPath, TripSearchFields } from "@/components/TripSearchFields";
+import { TripSearchFields } from "@/components/TripSearchFields";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStops } from "@/queries/stops";
 import { useTripSearch } from "@/queries/trips";
 import { getPlaceName, getStopName } from "@/utils/stops";
 import { addDaysToDate, formatDayInWords, formatMonthAndDay } from "@/utils/time";
-import { getDepartureTime } from "@/utils/trips";
+import { getDepartureTime, getSearchPath } from "@/utils/trips";
 
 export function TripResultsPage() {
   const [searchParams] = useSearchParams();
@@ -58,12 +58,7 @@ function TripResults({ search }: { search: TripSearchQuery }) {
       <div className="bg-brand-900">
         <div className="mx-auto max-w-6xl px-4 pt-2 pb-5">
           {stops.isSuccess ? (
-            <TripSearchFields
-              key={`${search.from}-${search.to}-${search.date}`}
-              stops={stops.data}
-              search={search}
-              today={today}
-            />
+            <TripSearchFields stops={stops.data} search={search} today={today} />
           ) : (
             <Skeleton className="h-30 rounded-xl bg-white/10 md:h-14" />
           )}

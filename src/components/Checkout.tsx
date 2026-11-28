@@ -2,14 +2,12 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { getTicketPrice } from "#shared/prices";
 import type { PassengerType } from "#shared/schemas";
+import { Button } from "@/components/ui/button";
 import { PASSENGER_TYPE_LABELS } from "@/utils/passengers";
 import { formatPeso } from "@/utils/prices";
 import { formatShortDate, formatTime } from "@/utils/time";
 
 export const cardClassName = "rounded-2xl bg-white ring-1 ring-slate-900/5";
-
-const buttonClassName =
-  "flex h-12 items-center justify-center rounded-xl bg-brand-700 px-7 font-semibold text-white transition-colors hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 
 const STEP_NAMES = ["Seats", "Details", "Payment"];
 
@@ -98,14 +96,15 @@ export function CheckoutPage({
                   <span className="text-xl tabular-nums">{total}</span>
                 </p>
               )}
-              <button
+              <Button
                 type="submit"
+                size="lg"
                 form={formId}
                 disabled={isButtonDisabled}
-                className={`w-full ${buttonClassName}`}
+                className="w-full bg-brand-700 hover:bg-brand-800"
               >
                 {buttonLabel}
-              </button>
+              </Button>
             </div>
           </aside>
         </div>
@@ -117,14 +116,15 @@ export function CheckoutPage({
             <p className="truncate text-sm text-slate-600">{barLabel}</p>
             {hasSeats && <p className="text-lg font-semibold tabular-nums">{total}</p>}
           </div>
-          <button
+          <Button
             type="submit"
+            size="lg"
             form={formId}
             disabled={isButtonDisabled}
-            className={`shrink-0 ${buttonClassName}`}
+            className="shrink-0 bg-brand-700 hover:bg-brand-800"
           >
             {buttonLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

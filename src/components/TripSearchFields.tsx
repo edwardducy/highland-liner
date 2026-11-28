@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import type { Stop, TripSearchQuery } from "#shared/schemas";
 import { getPlaceName } from "@/utils/stops";
 import { addDaysToDate, formatCalendarDate } from "@/utils/time";
+import { getSearchPath } from "@/utils/trips";
 
 type TripSearchFieldsProps = {
   stops: Stop[];
@@ -88,19 +89,19 @@ export function TripSearchFields({ stops, search, today }: TripSearchFieldsProps
           <Link
             to={getSearchPath({ ...search, date: previousDate })}
             aria-label="Previous day"
-            className={DAY_BUTTON_CLASS_NAME}
+            className={dayButtonClassName}
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </Link>
         ) : (
-          <span aria-hidden="true" className={`${DAY_BUTTON_CLASS_NAME} text-slate-300`}>
+          <span aria-hidden="true" className={`${dayButtonClassName} text-slate-300`}>
             <ChevronLeft size={20} />
           </span>
         )}
         <Link
           to={getSearchPath({ ...search, date: nextDate })}
           aria-label="Next day"
-          className={`mr-1.5 ${DAY_BUTTON_CLASS_NAME}`}
+          className={`mr-1.5 ${dayButtonClassName}`}
         >
           <ChevronRight size={20} aria-hidden="true" />
         </Link>
@@ -109,12 +110,8 @@ export function TripSearchFields({ stops, search, today }: TripSearchFieldsProps
   );
 }
 
-const DAY_BUTTON_CLASS_NAME =
+const dayButtonClassName =
   "flex size-11 shrink-0 items-center justify-center rounded-full text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
-
-export function getSearchPath(search: TripSearchQuery): string {
-  return `/trips?${new URLSearchParams(search)}`;
-}
 
 type StopSelectProps = {
   id: string;

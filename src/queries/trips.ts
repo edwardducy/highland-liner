@@ -1,5 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import type { TripSearchQuery, TripSearchResult } from "#shared/schemas";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import type {
+  TripDetailsResponse,
+  TripSearchQuery,
+  TripSearchResult,
+  TripSeatsResponse,
+} from "#shared/schemas";
 import { client } from "@/api";
 
 export function useTripSearch(search: TripSearchQuery) {
@@ -31,14 +36,22 @@ export function useTripDetails(tripId: number, from: string, to: string) {
   });
 }
 
-export function useTripSeats(tripId: number) {
-  return useQuery({
+export function tripSeatsQueryOptions(tripId: number) {
+  return queryOptions({
     queryKey: ["trip-seats", tripId],
     queryFn: () => fetchTripSeats(tripId),
   });
 }
 
-async function fetchTripDetails(tripId: number, from: string, to: string) {
+export function useTripSeats(tripId: number) {
+  return useQuery(tripSeatsQueryOptions(tripId));
+}
+
+async function fetchTripDetails(
+  tripId: number,
+  from: string,
+  to: string,
+): Promise<TripDetailsResponse> {
   const response = await client.api.trips[":tripId"].$get({
     param: { tripId: String(tripId) },
     query: { from, to },
@@ -55,7 +68,7 @@ async function fetchTripDetails(tripId: number, from: string, to: string) {
   return response.json();
 }
 
-async function fetchTripSeats(tripId: number) {
+async function fetchTripSeats(tripId: number): Promise<TripSeatsResponse> {
   const response = await client.api.trips[":tripId"].seats.$get({
     param: { tripId: String(tripId) },
   });

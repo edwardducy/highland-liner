@@ -8,6 +8,7 @@ import { QUESTIONS } from "@/content/questions";
 import { useRoutes } from "@/queries/routes";
 import { skipReturnRoutes } from "@/utils/routes";
 import { getPlaceName } from "@/utils/stops";
+import { getSearchPath } from "@/utils/trips";
 
 export function Footer() {
   const routes = useRoutes();
@@ -33,7 +34,7 @@ export function Footer() {
           {outboundRoutes.map((route) => (
             <FooterLink
               key={route.id}
-              to={`/trips?${new URLSearchParams({ from: route.from.slug, to: route.to.slug, date: today })}`}
+              to={getSearchPath({ from: route.from.slug, to: route.to.slug, date: today })}
             >
               {getPlaceName(route.from.name)} ⇄ {getPlaceName(route.to.name)}
             </FooterLink>

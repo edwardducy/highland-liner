@@ -20,36 +20,58 @@ export const HERO_PHOTO = {
   photographerUrl: "https://unsplash.com/@ivanarc",
 };
 
-const ROUTE_PHOTOS: Record<string, Photo> = {
-  "baguio-cubao": {
-    src: baguioPines,
-    description: "Pine forest and houses in Baguio",
-    photographer: "Lyra Joson",
-    photographerUrl: "https://unsplash.com/@lyra_nation",
-  },
-  "baguio-pasay": {
-    src: baguioBurnhamPark,
-    description: "Boats on the lake at Burnham Park, Baguio",
-    photographer: "Gian Paul Guinto",
-    photographerUrl: "https://unsplash.com/@theaurumera",
-  },
-  "banaue-cubao": {
-    src: banaueTerraces,
-    description: "Batad rice terraces near Banaue",
-    photographer: "Omri D. Cohen",
-    photographerUrl: "https://unsplash.com/@omridcohen",
-  },
-  "baguio-sagada": {
-    src: sagadaSeaOfClouds,
-    description: "Sea of clouds at Marlboro Hill, Sagada",
-    photographer: "Ruby Jane Motilla",
-    photographerUrl: "https://unsplash.com/@rubymotilla",
-  },
+type RoutePhotoEntry = {
+  stops: [string, string];
+  photo: Photo;
 };
 
+const ROUTE_PHOTOS: RoutePhotoEntry[] = [
+  {
+    stops: ["cubao", "baguio"],
+    photo: {
+      src: baguioPines,
+      description: "Pine forest and houses in Baguio",
+      photographer: "Lyra Joson",
+      photographerUrl: "https://unsplash.com/@lyra_nation",
+    },
+  },
+  {
+    stops: ["pasay", "baguio"],
+    photo: {
+      src: baguioBurnhamPark,
+      description: "Boats on the lake at Burnham Park, Baguio",
+      photographer: "Gian Paul Guinto",
+      photographerUrl: "https://unsplash.com/@theaurumera",
+    },
+  },
+  {
+    stops: ["cubao", "banaue"],
+    photo: {
+      src: banaueTerraces,
+      description: "Batad rice terraces near Banaue",
+      photographer: "Omri D. Cohen",
+      photographerUrl: "https://unsplash.com/@omridcohen",
+    },
+  },
+  {
+    stops: ["baguio", "sagada"],
+    photo: {
+      src: sagadaSeaOfClouds,
+      description: "Sea of clouds at Marlboro Hill, Sagada",
+      photographer: "Ruby Jane Motilla",
+      photographerUrl: "https://unsplash.com/@rubymotilla",
+    },
+  },
+];
+
 export function getRoutePhoto(firstSlug: string, secondSlug: string): Photo | undefined {
-  const key = [firstSlug, secondSlug].sort().join("-");
-  return ROUTE_PHOTOS[key];
+  const entry = ROUTE_PHOTOS.find(
+    ({ stops: [stopA, stopB] }) =>
+      (stopA === firstSlug && stopB === secondSlug) ||
+      (stopA === secondSlug && stopB === firstSlug),
+  );
+
+  return entry?.photo;
 }
 
-export const PHOTO_CREDITS = [HERO_PHOTO, ...Object.values(ROUTE_PHOTOS)];
+export const PHOTO_CREDITS = [HERO_PHOTO, ...ROUTE_PHOTOS.map((entry) => entry.photo)];

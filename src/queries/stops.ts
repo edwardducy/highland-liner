@@ -10,7 +10,7 @@ async function fetchStops(): Promise<Stop[]> {
   const response = await client.api.stops.$get();
 
   if (!response.ok) {
-    throw new Error("Could not load stops");
+    throw new Error("Couldn't load the stops. Check your connection.");
   }
 
   const body = await response.json();

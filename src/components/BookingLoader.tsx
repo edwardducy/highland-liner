@@ -6,13 +6,21 @@ import {
   type BookingLookupResponse,
   BookingReferenceParamsSchema,
 } from "#shared/schemas";
+import { cardClassName } from "@/components/Checkout";
 import { Field, inputClassName } from "@/components/Field";
 import { PageMessage } from "@/components/PageMessage";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { BookingNotFoundError, useBooking } from "@/queries/bookings";
 
 export type BookingPageState = { contactEmail: string };
+
+function getContactEmailFromState(state: unknown): string | undefined {
+  if (typeof state === "object" && state !== null && "contactEmail" in state) {
+    return typeof state.contactEmail === "string" ? state.contactEmail : undefined;
+  }
+
+  return undefined;
+}
 
 type BookingLoaderProps = {
   children: (booking: BookingLookupResponse, contactEmail: string) => ReactNode;
@@ -24,8 +32,7 @@ export function BookingLoader({ children }: BookingLoaderProps) {
   const navigate = useNavigate();
 
   const referenceParams = BookingReferenceParamsSchema.safeParse({ reference: params.reference });
-  const pageState = location.state as BookingPageState | null;
-  const contactEmail = pageState?.contactEmail;
+  const contactEmail = getContactEmailFromState(location.state);
 
   if (!referenceParams.success) {
     return (
@@ -120,32 +127,30 @@ function EmailForm({ reference, onSubmit, initialError }: EmailFormProps) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <Card>
-        <CardContent>
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-            <h1 className="text-xl font-bold">Booking {reference}</h1>
-            <p className="text-slate-700">
-              To keep your booking private, enter the email used when booking.
-            </p>
-            <Field id="contact-email" label="Email" error={error}>
-              <input
-                id="contact-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  setError(undefined);
-                }}
-                aria-invalid={error !== undefined}
-                aria-describedby={error !== undefined ? "contact-email-error" : undefined}
-                className={inputClassName}
-              />
-            </Field>
-            <Button type="submit">Show booking</Button>
-          </form>
-        </CardContent>
-      </Card>
+      <div className={`p-5 sm:p-6 ${cardClassName}`}>
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
+          <h1 className="text-xl font-bold">Booking {reference}</h1>
+          <p className="text-slate-700">
+            To keep your booking private, enter the email used when booking.
+          </p>
+          <Field id="contact-email" label="Email" error={error}>
+            <input
+              id="contact-email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setError(undefined);
+              }}
+              aria-invalid={error !== undefined}
+              aria-describedby={error !== undefined ? "contact-email-error" : undefined}
+              className={inputClassName}
+            />
+          </Field>
+          <Button type="submit">Show booking</Button>
+        </form>
+      </div>
     </div>
   );
 }

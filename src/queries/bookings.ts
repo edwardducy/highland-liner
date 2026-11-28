@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BookingLookupResponse, CreateBookingRequest } from "#shared/schemas";
 import { client } from "@/api";
+import { tripSeatsQueryOptions } from "@/queries/trips";
 
 export class BookingNotFoundError extends Error {}
 
@@ -41,16 +42,16 @@ export function useCreateBooking(tripId: number) {
   return useMutation({
     mutationFn: async (request: CreateBookingRequest) => {
       const response = await client.api.bookings.$post({ json: request });
-      const body = await response.json();
 
-      if ("reference" in body) {
-        return body.reference;
+      if (!response.ok) {
+        throw new Error(await readErrorMessage(response));
       }
 
-      const message = "error" in body ? body.error : "Something went wrong";
-      throw new Error(message);
+      const body = await response.json();
+      return body.reference;
     },
-    onError: () => queryClient.invalidateQueries({ queryKey: ["trip-seats", tripId] }),
+    onError: () =>
+      queryClient.invalidateQueries({ queryKey: tripSeatsQueryOptions(tripId).queryKey }),
   });
 }
 
@@ -63,16 +64,33 @@ export function usePayBooking(reference: string, contactEmail: string) {
         param: { reference },
         json: { contact_email: contactEmail },
       });
-      const body = await response.json();
 
-      if (response.status === 200) {
-        return;
+      if (!response.ok) {
+        throw new Error(await readErrorMessage(response));
       }
-
-      const message = "error" in body ? body.error : "Something went wrong";
-      throw new Error(message);
     },
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: ["booking", reference, contactEmail] }),
+      queryClient.invalidateQueries({
+        queryKey: bookingQueryOptions(reference, contactEmail).queryKey,
+      }),
   });
+}
+
+async function readErrorMessage(response: { json: () => Promise<unknown> }): Promise<string> {
+  try {
+    const body: unknown = await response.json();
+
+    if (
+      typeof body === "object" &&
+      body !== null &&
+      "error" in body &&
+      typeof body.error === "string"
+    ) {
+      return body.error;
+    }
+  } catch {
+    // Non-JSON error response (e.g. proxy or gateway error).
+  }
+
+  return "Something went wrong";
 }

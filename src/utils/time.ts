@@ -1,14 +1,6 @@
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
-const DATE_IN_WORDS = new Intl.DateTimeFormat("en-PH", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 const TIME = new Intl.DateTimeFormat("en-PH", {
   hour: "numeric",
   minute: "2-digit",
@@ -35,16 +27,16 @@ const DAY_IN_WORDS = new Intl.DateTimeFormat("en-PH", {
   timeZone: "Asia/Manila",
 });
 
+function parsePhilippineDate(date: string): Date {
+  return new Date(`${date}T12:00:00+08:00`);
+}
+
 export function formatDayInWords(date: string): string {
-  return DAY_IN_WORDS.format(new Date(`${date}T12:00:00+08:00`));
+  return DAY_IN_WORDS.format(parsePhilippineDate(date));
 }
 
 export function formatMonthAndDay(date: string): string {
-  return MONTH_AND_DAY.format(new Date(`${date}T12:00:00+08:00`));
-}
-
-export function formatDateInWords(date: string): string {
-  return DATE_IN_WORDS.format(new Date(`${date}T00:00:00Z`));
+  return MONTH_AND_DAY.format(parsePhilippineDate(date));
 }
 
 export function formatTime(timestamp: string): string {
@@ -52,7 +44,7 @@ export function formatTime(timestamp: string): string {
 }
 
 export function formatCalendarDate(date: string): string {
-  return SHORT_DATE.format(new Date(`${date}T12:00:00+08:00`));
+  return SHORT_DATE.format(parsePhilippineDate(date));
 }
 
 export function formatShortDate(timestamp: string): string {

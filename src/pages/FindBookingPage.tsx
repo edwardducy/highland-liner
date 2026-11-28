@@ -83,6 +83,7 @@ export function FindBookingPage() {
                 setErrors({ ...errors, reference: undefined });
               }}
               aria-invalid={errors.reference !== undefined}
+              aria-describedby={errors.reference !== undefined ? "reference-error" : undefined}
               className="h-full min-w-0 flex-1 bg-transparent pr-3.5 pl-0.5 text-base tracking-wider uppercase outline-none"
             />
           </div>
@@ -98,6 +99,7 @@ export function FindBookingPage() {
               setErrors({ ...errors, email: undefined });
             }}
             aria-invalid={errors.email !== undefined}
+            aria-describedby={errors.email !== undefined ? "contact-email-error" : undefined}
             className={inputClassName}
           />
         </Field>

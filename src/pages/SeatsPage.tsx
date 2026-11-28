@@ -23,14 +23,13 @@ import { Field, inputClassName } from "@/components/Field";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { SeatLegend, SeatMap } from "@/components/SeatMap";
-import { getSearchPath } from "@/components/TripSearchFields";
 import { Button } from "@/components/ui/button";
 import { useCreateBooking } from "@/queries/bookings";
 import { useStops } from "@/queries/stops";
 import { useTripDetails, useTripSeats } from "@/queries/trips";
 import { PASSENGER_TYPE_LABELS } from "@/utils/passengers";
 import { getPlaceName, getStopName } from "@/utils/stops";
-import { getDepartureTime } from "@/utils/trips";
+import { getDepartureTime, getSearchPath } from "@/utils/trips";
 
 type Passenger = {
   seat_number: number;
@@ -38,7 +37,16 @@ type Passenger = {
   passenger_type: PassengerType;
 };
 
-type FieldErrors = Record<string, string>;
+type ContactField = "contact_name" | "contact_mobile" | "contact_email";
+
+type FormErrors = {
+  contact_name?: string;
+  contact_mobile?: string;
+  contact_email?: string;
+  passengerNames: Record<number, string | undefined>;
+};
+
+const EMPTY_ERRORS: FormErrors = { passengerNames: {} };
 
 type Step = 1 | 2;
 
@@ -135,7 +143,7 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
   const [contactName, setContactName] = useState("");
   const [contactMobile, setContactMobile] = useState("");
   const [contactEmail, setContactEmail] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errors, setErrors] = useState<FormErrors>(EMPTY_ERRORS);
 
   const searchPath = getSearchPath({
     from,
@@ -160,14 +168,19 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     );
   }
 
-  function clearError(path: string) {
-    if (errors[path] === undefined) {
-      return;
+  function clearContactError(field: ContactField) {
+    if (errors[field] !== undefined) {
+      setErrors({ ...errors, [field]: undefined });
     }
+  }
 
-    const remainingErrors = { ...errors };
-    delete remainingErrors[path];
-    setErrors(remainingErrors);
+  function clearPassengerNameError(seatNumber: number) {
+    if (errors.passengerNames[seatNumber] !== undefined) {
+      setErrors({
+        ...errors,
+        passengerNames: { ...errors.passengerNames, [seatNumber]: undefined },
+      });
+    }
   }
 
   function toggleSeat(seatNumber: number) {
@@ -226,21 +239,11 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     const result = CreateBookingRequestSchema.safeParse(request);
 
     if (!result.success) {
-      const newErrors: FieldErrors = {};
-
-      for (const issue of result.error.issues) {
-        const key = getErrorKey(issue.path, passengers);
-
-        if (newErrors[key] === undefined) {
-          newErrors[key] = issue.message;
-        }
-      }
-
-      setErrors(newErrors);
+      setErrors(mapBookingIssues(result.error.issues, passengers));
       return;
     }
 
-    setErrors({});
+    setErrors(EMPTY_ERRORS);
     booking.mutate(result.data, {
       onSuccess: (reference) => {
         const state: BookingPageState = { contactEmail: result.data.contact_email };
@@ -321,10 +324,10 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
                   <PassengerFields
                     key={passenger.seat_number}
                     passenger={passenger}
-                    error={errors[`seats.${passenger.seat_number}.passenger_name`]}
+                    error={errors.passengerNames[passenger.seat_number]}
                     onChange={(changes) => {
                       updatePassenger(passenger.seat_number, changes);
-                      clearError(`seats.${passenger.seat_number}.passenger_name`);
+                      clearPassengerNameError(passenger.seat_number);
                     }}
                   />
                 ))}
@@ -342,9 +345,12 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
                       value={contactName}
                       onChange={(event) => {
                         setContactName(event.target.value);
-                        clearError("contact_name");
+                        clearContactError("contact_name");
                       }}
                       aria-invalid={errors.contact_name !== undefined}
+                      aria-describedby={
+                        errors.contact_name !== undefined ? "contact-name-error" : undefined
+                      }
                       className={inputClassName}
                     />
                   </Field>
@@ -359,9 +365,12 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
                     value={contactMobile}
                     onChange={(event) => {
                       setContactMobile(event.target.value);
-                      clearError("contact_mobile");
+                      clearContactError("contact_mobile");
                     }}
                     aria-invalid={errors.contact_mobile !== undefined}
+                    aria-describedby={
+                      errors.contact_mobile !== undefined ? "contact-mobile-error" : undefined
+                    }
                     className={inputClassName}
                   />
                 </Field>
@@ -373,9 +382,12 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
                     value={contactEmail}
                     onChange={(event) => {
                       setContactEmail(event.target.value);
-                      clearError("contact_email");
+                      clearContactError("contact_email");
                     }}
                     aria-invalid={errors.contact_email !== undefined}
+                    aria-describedby={
+                      errors.contact_email !== undefined ? "contact-email-error" : undefined
+                    }
                     className={inputClassName}
                   />
                 </Field>
@@ -413,6 +425,7 @@ function PassengerFields({ passenger, error, onChange }: PassengerFieldsProps) {
             value={passenger.passenger_name}
             onChange={(event) => onChange({ passenger_name: event.target.value })}
             aria-invalid={error !== undefined}
+            aria-describedby={error !== undefined ? `${nameId}-error` : undefined}
             className={inputClassName}
           />
         </Field>
@@ -442,13 +455,32 @@ function PassengerFields({ passenger, error, onChange }: PassengerFieldsProps) {
   );
 }
 
-function getErrorKey(path: PropertyKey[], passengers: Passenger[]): string {
-  const [field, index, passengerField] = path;
+function mapBookingIssues(
+  issues: { path: PropertyKey[]; message: string }[],
+  passengers: Passenger[],
+): FormErrors {
+  const mapped: FormErrors = { passengerNames: {} };
 
-  if (field === "passengers" && typeof index === "number" && passengerField !== undefined) {
-    const passenger = passengers[index];
-    return `seats.${passenger?.seat_number}.${String(passengerField)}`;
+  for (const issue of issues) {
+    const [field, index, passengerField] = issue.path;
+
+    if (
+      field === "passengers" &&
+      typeof index === "number" &&
+      passengerField === "passenger_name"
+    ) {
+      const seatNumber = passengers[index]?.seat_number;
+
+      if (seatNumber !== undefined && mapped.passengerNames[seatNumber] === undefined) {
+        mapped.passengerNames[seatNumber] = issue.message;
+      }
+    } else if (
+      (field === "contact_name" || field === "contact_mobile" || field === "contact_email") &&
+      mapped[field] === undefined
+    ) {
+      mapped[field] = issue.message;
+    }
   }
 
-  return path.join(".");
+  return mapped;
 }

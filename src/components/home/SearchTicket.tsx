@@ -1,10 +1,16 @@
 import { ArrowLeftRight, ChevronDown } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
-import type { RouteSummary, Stop, TripSearchQuery } from "#shared/schemas";
+import {
+  type RouteSummary,
+  type Stop,
+  type TripSearchQuery,
+  TripSearchQuerySchema,
+} from "#shared/schemas";
 import { Button } from "@/components/ui/button";
 import { getPlaceName } from "@/utils/stops";
 import { formatCalendarDate } from "@/utils/time";
+import { getSearchPath } from "@/utils/trips";
 
 type SearchErrors = {
   from?: string;
@@ -38,8 +44,7 @@ export function SearchTicket({ stops, routes, today, search, onSearchChange }: S
       return;
     }
 
-    const query = new URLSearchParams({ from, to, date });
-    navigate(`/trips?${query}`);
+    navigate(getSearchPath(search));
   }
 
   function swapStops() {
@@ -209,26 +214,24 @@ function DateField({ value, min, error, onChange }: DateFieldProps) {
 }
 
 function validateSearch(search: TripSearchQuery, today: string): SearchErrors {
-  const { from, to, date } = search;
   const errors: SearchErrors = {};
+  const result = TripSearchQuerySchema.safeParse(search);
 
-  if (from === "") {
-    errors.from = "Choose where you're leaving from";
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      const field = issue.path[0];
+
+      if (field === "from" && errors.from === undefined) {
+        errors.from = "Choose where you're leaving from";
+      } else if (field === "to" && errors.to === undefined) {
+        errors.to = search.to === "" ? "Choose where you're going" : "Choose a different stop";
+      } else if (field === "date" && errors.date === undefined) {
+        errors.date = "Choose a date";
+      }
+    }
   }
 
-  if (to === "") {
-    errors.to = "Choose where you're going";
-  }
-
-  if (from !== "" && from === to) {
-    errors.to = "Choose a different stop";
-  }
-
-  if (date === "") {
-    errors.date = "Choose a date";
-  }
-
-  if (date !== "" && date < today) {
+  if (errors.date === undefined && search.date < today) {
     errors.date = "Choose today or a later date";
   }
 

@@ -161,30 +161,35 @@ function Seat({ seatNumber, isTaken, isSelected, isLocked, onToggle }: SeatProps
   );
 }
 
+// Choose the smallest comfort-room height (>= 2 rows) that keeps the last regular row full.
+// Falls back to MIN_COMFORT_ROOM_ROWS if no exact fit exists, and buildBusPlan rounds up rows safely.
 function getComfortRoomRows(layout: SeatLayout, seatsInRows: number): number {
   if (!layout.has_comfort_room) {
     return 0;
   }
 
   const seatsPerRow = layout.left_seats_per_row + layout.right_seats_per_row;
-  const maxRows = MIN_COMFORT_ROOM_ROWS + seatsPerRow;
 
-  for (let rowCount = MIN_COMFORT_ROOM_ROWS; rowCount < maxRows; rowCount++) {
-    const seatSpaces = seatsInRows + rowCount * layout.right_seats_per_row;
-
-    if (seatSpaces % seatsPerRow === 0) {
+  for (
+    let rowCount = MIN_COMFORT_ROOM_ROWS;
+    rowCount < MIN_COMFORT_ROOM_ROWS + seatsPerRow;
+    rowCount++
+  ) {
+    if ((seatsInRows + rowCount * layout.right_seats_per_row) % seatsPerRow === 0) {
       return rowCount;
     }
   }
 
-  return 0;
+  return MIN_COMFORT_ROOM_ROWS;
 }
 
 function buildBusPlan(layout: SeatLayout): BusPlan {
   const seatsPerRow = layout.left_seats_per_row + layout.right_seats_per_row;
   const seatsInRows = layout.seat_count - layout.back_row_seats;
   const comfortRoomRows = getComfortRoomRows(layout, seatsInRows);
-  const rowCount = (seatsInRows + comfortRoomRows * layout.right_seats_per_row) / seatsPerRow;
+  const rowCount = Math.ceil(
+    (seatsInRows + comfortRoomRows * layout.right_seats_per_row) / seatsPerRow,
+  );
   const firstComfortRoomRow = Math.ceil((rowCount - comfortRoomRows) / 2);
   const lastComfortRoomRow = firstComfortRoomRow + comfortRoomRows - 1;
 
@@ -197,13 +202,17 @@ function buildBusPlan(layout: SeatLayout): BusPlan {
     const isComfortRoomRow =
       comfortRoomRows > 0 && rowIndex >= firstComfortRoomRow && rowIndex <= lastComfortRoomRow;
 
-    for (let index = 0; index < layout.left_seats_per_row; index++) {
+    for (let index = 0; index < layout.left_seats_per_row && seatNumber <= seatsInRows; index++) {
       left.push(seatNumber);
       seatNumber++;
     }
 
     if (!isComfortRoomRow) {
-      for (let index = 0; index < layout.right_seats_per_row; index++) {
+      for (
+        let index = 0;
+        index < layout.right_seats_per_row && seatNumber <= seatsInRows;
+        index++
+      ) {
         right.push(seatNumber);
         seatNumber++;
       }
