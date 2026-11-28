@@ -4,12 +4,10 @@ import { DISCOUNT_PERCENT } from "#shared/prices";
 import type { BookingLookupResponse } from "#shared/schemas";
 import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
 import {
-  ActionBar,
   CheckoutPage,
-  CheckoutSummary,
   type CheckoutTrip,
   cardClassName,
-  primaryButtonClassName,
+  getTripDetails,
 } from "@/components/Checkout";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
@@ -18,7 +16,7 @@ import { usePayBooking } from "@/queries/bookings";
 import { isPaymentOverdue } from "@/utils/bookings";
 import { formatPeso } from "@/utils/prices";
 import { getPlaceName } from "@/utils/stops";
-import { formatCountdown, formatShortDate, formatTime } from "@/utils/time";
+import { formatCountdown } from "@/utils/time";
 import { getDepartureTime } from "@/utils/trips";
 
 type PaymentMethod = "gcash" | "maya" | "card";
@@ -89,10 +87,9 @@ function Payment({ booking, contactEmail }: PaymentProps) {
     });
   }
 
-  const departureTime = getDepartureTime(booking.trip);
   const checkoutTrip: CheckoutTrip = {
     title: `${getPlaceName(booking.from_stop.name)} to ${getPlaceName(booking.to_stop.name)}`,
-    details: `${formatShortDate(departureTime)} · ${formatTime(departureTime)} · ${booking.trip.bus_class_name}`,
+    details: getTripDetails(getDepartureTime(booking.trip), booking.trip.bus_class_name),
   };
   const payLabel = pay.isPending
     ? "Confirming your payment…"
@@ -115,39 +112,12 @@ function Payment({ booking, contactEmail }: PaymentProps) {
         </p>
       }
       trip={checkoutTrip}
-      summary={
-        <CheckoutSummary
-          trip={checkoutTrip}
-          fareCentavos={getFareFromTickets(booking.tickets)}
-          passengers={booking.tickets}
-          action={
-            <button
-              type="submit"
-              form={FORM_ID}
-              disabled={pay.isPending}
-              className={`w-full ${primaryButtonClassName}`}
-            >
-              {payLabel}
-            </button>
-          }
-        />
-      }
-      actionBar={
-        <ActionBar
-          label="Total"
-          total={formatPeso(booking.total_centavos)}
-          action={
-            <button
-              type="submit"
-              form={FORM_ID}
-              disabled={pay.isPending}
-              className={primaryButtonClassName}
-            >
-              {payLabel}
-            </button>
-          }
-        />
-      }
+      fareCentavos={getFareFromTickets(booking.tickets)}
+      passengers={booking.tickets}
+      formId={FORM_ID}
+      buttonLabel={payLabel}
+      isButtonDisabled={pay.isPending}
+      barLabel="Total"
     >
       <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-6">
         <fieldset aria-labelledby="payment-method-heading" className={`min-w-0 ${cardClassName}`}>

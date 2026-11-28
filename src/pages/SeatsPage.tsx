@@ -13,14 +13,11 @@ import {
 import { getPhilippineDate } from "#shared/time";
 import type { BookingPageState } from "@/components/BookingLoader";
 import {
-  ActionBar,
   CheckoutPage,
-  CheckoutSummary,
   type CheckoutTrip,
   cardClassName,
   getSeatsLabel,
-  getTotal,
-  primaryButtonClassName,
+  getTripDetails,
 } from "@/components/Checkout";
 import { Field, inputClassName } from "@/components/Field";
 import { PageMessage } from "@/components/PageMessage";
@@ -32,9 +29,7 @@ import { useCreateBooking } from "@/queries/bookings";
 import { useStops } from "@/queries/stops";
 import { useTripDetails, useTripSeats } from "@/queries/trips";
 import { PASSENGER_TYPE_LABELS } from "@/utils/passengers";
-import { formatPeso } from "@/utils/prices";
 import { getPlaceName, getStopName } from "@/utils/stops";
-import { formatShortDate, formatTime } from "@/utils/time";
 import { getDepartureTime } from "@/utils/trips";
 
 type Passenger = {
@@ -147,10 +142,11 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     to,
     date: getPhilippineDate(Date.parse(trip.scheduled_departure_at)),
   });
-  const departureTime = getDepartureTime(trip);
+  const fromPlace = getPlaceName(getStopName(stops.data, from));
+  const toPlace = getPlaceName(getStopName(stops.data, to));
   const checkoutTrip: CheckoutTrip = {
-    title: `${getPlaceName(getStopName(stops.data, from))} to ${getPlaceName(getStopName(stops.data, to))}`,
-    details: `${formatShortDate(departureTime)} · ${formatTime(departureTime)} · ${trip.bus_class_name}`,
+    title: `${fromPlace} to ${toPlace}`,
+    details: getTripDetails(getDepartureTime(trip), trip.bus_class_name),
     changePath: searchPath,
   };
 
@@ -255,60 +251,30 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
 
   const selectedSeats = passengers.map((passenger) => passenger.seat_number);
   const lostSeats = selectedSeats.filter((seatNumber) => takenSeats.includes(seatNumber));
-  const hasSeats = passengers.length > 0;
-  const canContinue = hasSeats && lostSeats.length === 0 && !booking.isPending;
-  const total = hasSeats ? formatPeso(getTotal(trip.price_centavos, passengers)) : undefined;
-
-  let buttonLabel = "Continue";
-
-  if (booking.isPending) {
-    buttonLabel = "Holding your seats…";
-  }
-
-  const summaryButton = (
-    <button
-      type="submit"
-      form={FORM_ID}
-      disabled={!canContinue}
-      className={`w-full ${primaryButtonClassName}`}
-    >
-      {buttonLabel}
-    </button>
-  );
-
-  const barButton = (
-    <button type="submit" form={FORM_ID} disabled={!canContinue} className={primaryButtonClassName}>
-      {buttonLabel}
-    </button>
-  );
+  const title = step === 1 ? "Choose your seats" : "Who's traveling?";
+  const buttonLabel = booking.isPending ? "Holding your seats…" : "Continue";
 
   let barLabel = "No seats chosen";
 
-  if (hasSeats && step === 1) {
-    barLabel = getSeatsLabel(selectedSeats);
+  if (passengers.length > 0) {
+    barLabel =
+      step === 1
+        ? getSeatsLabel(selectedSeats)
+        : `${passengers.length} ${passengers.length === 1 ? "seat" : "seats"}`;
   }
-
-  if (hasSeats && step === 2) {
-    barLabel = `${passengers.length} ${passengers.length === 1 ? "seat" : "seats"}`;
-  }
-
-  const title = step === 1 ? "Choose your seats" : "Who's traveling?";
 
   return (
     <CheckoutPage
       step={step}
       title={title}
       trip={checkoutTrip}
-      onSelectStep={() => goToStep(1)}
-      summary={
-        <CheckoutSummary
-          trip={checkoutTrip}
-          fareCentavos={trip.price_centavos}
-          passengers={passengers}
-          action={summaryButton}
-        />
-      }
-      actionBar={<ActionBar label={barLabel} total={total} action={barButton} />}
+      fareCentavos={trip.price_centavos}
+      passengers={passengers}
+      formId={FORM_ID}
+      buttonLabel={buttonLabel}
+      isButtonDisabled={passengers.length === 0 || lostSeats.length > 0 || booking.isPending}
+      barLabel={barLabel}
+      onGoBack={() => goToStep(1)}
     >
       <PageTitle title={title} />
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex min-w-0 flex-col gap-6">

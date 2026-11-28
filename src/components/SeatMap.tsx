@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { SeatLayout } from "#shared/schemas";
 
 type SeatMapProps = {
@@ -11,16 +12,16 @@ type SeatMapProps = {
 type SeatRow = {
   left: number[];
   right: number[];
+  comfortRoomRows: number;
 };
 
 type BusPlan = {
   rows: SeatRow[];
   backRow: number[];
-  comfortRoomStart: number;
-  comfortRoomRows: number;
 };
 
 const SEAT_SIZE = "3rem";
+const MIN_COMFORT_ROOM_ROWS = 2;
 
 export function SeatMap({
   layout,
@@ -29,9 +30,9 @@ export function SeatMap({
   canAddSeats,
   onToggleSeat,
 }: SeatMapProps) {
-  const plan = buildBusPlan(layout);
+  const { rows, backRow } = buildBusPlan(layout);
   const columnCount = layout.left_seats_per_row + 1 + layout.right_seats_per_row;
-  const rightStart = layout.left_seats_per_row + 2;
+  const firstRightColumn = layout.left_seats_per_row + 2;
   const comfortRoomTextSize = layout.right_seats_per_row === 1 ? "text-xs" : "text-sm";
 
   function renderSeat(seatNumber: number) {
@@ -48,39 +49,48 @@ export function SeatMap({
     );
   }
 
+  function renderPlacedSeat(seatNumber: number, gridRow: number, gridColumn: number) {
+    return (
+      <div key={seatNumber} style={{ gridRow, gridColumn }}>
+        {renderSeat(seatNumber)}
+      </div>
+    );
+  }
+
   return (
     <div
       className="mx-auto grid w-fit gap-2.5"
       style={{ gridTemplateColumns: `repeat(${columnCount}, ${SEAT_SIZE})` }}
     >
-      {plan.rows.map((row, rowIndex) => (
-        <div key={row.left[0]} className="contents">
-          {row.left.map((seatNumber, index) => (
-            <div key={seatNumber} style={{ gridColumnStart: index === 0 ? 1 : undefined }}>
-              {renderSeat(seatNumber)}
-            </div>
-          ))}
-          {rowIndex === plan.comfortRoomStart && (
-            <div
-              className={`flex items-center justify-center rounded-xl bg-slate-50 text-center text-slate-500 ring-[1.5px] ring-slate-200 ring-inset ${comfortRoomTextSize}`}
-              style={{
-                gridColumn: `${rightStart} / span ${layout.right_seats_per_row}`,
-                gridRow: `span ${plan.comfortRoomRows}`,
-              }}
-            >
-              Comfort Room
-            </div>
-          )}
-          {row.right.map((seatNumber, index) => (
-            <div key={seatNumber} style={{ gridColumnStart: index === 0 ? rightStart : undefined }}>
-              {renderSeat(seatNumber)}
-            </div>
-          ))}
-        </div>
-      ))}
-      {plan.backRow.length > 0 && (
-        <div className="col-span-full flex justify-between">
-          {plan.backRow.map((seatNumber) => (
+      {rows.map((row, rowIndex) => {
+        const gridRow = rowIndex + 1;
+
+        return (
+          <Fragment key={row.left[0]}>
+            {row.left.map((seatNumber, index) => renderPlacedSeat(seatNumber, gridRow, index + 1))}
+            {row.right.map((seatNumber, index) =>
+              renderPlacedSeat(seatNumber, gridRow, firstRightColumn + index),
+            )}
+            {row.comfortRoomRows > 0 && (
+              <div
+                className={`flex items-center justify-center rounded-xl bg-slate-50 text-center text-slate-500 ring-[1.5px] ring-slate-200 ring-inset ${comfortRoomTextSize}`}
+                style={{
+                  gridRow: `${gridRow} / span ${row.comfortRoomRows}`,
+                  gridColumn: `${firstRightColumn} / span ${layout.right_seats_per_row}`,
+                }}
+              >
+                Comfort Room
+              </div>
+            )}
+          </Fragment>
+        );
+      })}
+      {backRow.length > 0 && (
+        <div
+          className="flex justify-between"
+          style={{ gridRow: rows.length + 1, gridColumn: "1 / -1" }}
+        >
+          {backRow.map((seatNumber) => (
             <div key={seatNumber}>{renderSeat(seatNumber)}</div>
           ))}
         </div>
@@ -157,9 +167,12 @@ function getComfortRoomRows(layout: SeatLayout, seatsInRows: number): number {
   }
 
   const seatsPerRow = layout.left_seats_per_row + layout.right_seats_per_row;
+  const maxRows = MIN_COMFORT_ROOM_ROWS + seatsPerRow;
 
-  for (let rowCount = 2; rowCount < 2 + seatsPerRow; rowCount++) {
-    if ((seatsInRows + rowCount * layout.right_seats_per_row) % seatsPerRow === 0) {
+  for (let rowCount = MIN_COMFORT_ROOM_ROWS; rowCount < maxRows; rowCount++) {
+    const seatSpaces = seatsInRows + rowCount * layout.right_seats_per_row;
+
+    if (seatSpaces % seatsPerRow === 0) {
       return rowCount;
     }
   }
@@ -172,7 +185,8 @@ function buildBusPlan(layout: SeatLayout): BusPlan {
   const seatsInRows = layout.seat_count - layout.back_row_seats;
   const comfortRoomRows = getComfortRoomRows(layout, seatsInRows);
   const rowCount = (seatsInRows + comfortRoomRows * layout.right_seats_per_row) / seatsPerRow;
-  const comfortRoomStart = comfortRoomRows > 0 ? Math.ceil((rowCount - comfortRoomRows) / 2) : -1;
+  const firstComfortRoomRow = Math.ceil((rowCount - comfortRoomRows) / 2);
+  const lastComfortRoomRow = firstComfortRoomRow + comfortRoomRows - 1;
 
   const rows: SeatRow[] = [];
   let seatNumber = 1;
@@ -181,7 +195,7 @@ function buildBusPlan(layout: SeatLayout): BusPlan {
     const left: number[] = [];
     const right: number[] = [];
     const isComfortRoomRow =
-      rowIndex >= comfortRoomStart && rowIndex < comfortRoomStart + comfortRoomRows;
+      comfortRoomRows > 0 && rowIndex >= firstComfortRoomRow && rowIndex <= lastComfortRoomRow;
 
     for (let index = 0; index < layout.left_seats_per_row; index++) {
       left.push(seatNumber);
@@ -195,7 +209,8 @@ function buildBusPlan(layout: SeatLayout): BusPlan {
       }
     }
 
-    rows.push({ left, right });
+    const startsComfortRoom = comfortRoomRows > 0 && rowIndex === firstComfortRoomRow;
+    rows.push({ left, right, comfortRoomRows: startsComfortRoom ? comfortRoomRows : 0 });
   }
 
   const backRow: number[] = [];
@@ -205,5 +220,5 @@ function buildBusPlan(layout: SeatLayout): BusPlan {
     seatNumber++;
   }
 
-  return { rows, backRow, comfortRoomStart, comfortRoomRows };
+  return { rows, backRow };
 }
