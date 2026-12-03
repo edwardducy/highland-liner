@@ -2,7 +2,7 @@ import { and, asc, eq, gt, inArray, isNull, lte, type SQL, sql } from "drizzle-o
 import { drizzle } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
 import { sumTicketPrices } from "#shared/prices";
-import type { BookingLookupResponse } from "#shared/schemas";
+import type { BookingLookupResponse, PaymentMethod } from "#shared/schemas";
 import {
   bookings,
   bus_classes,
@@ -113,14 +113,17 @@ export async function findBookingByReferenceAndEmail(
       reference: bookings.reference,
       status: bookings.status,
       payment_due_at: bookings.payment_due_at,
+      payment_method: bookings.payment_method,
       fare_centavos: fares.price_centavos,
       from_stop: {
+        slug: fromStop.slug,
         name: fromStop.name,
         address: fromStop.address,
         latitude: fromStop.latitude,
         longitude: fromStop.longitude,
       },
       to_stop: {
+        slug: toStop.slug,
         name: toStop.name,
         address: toStop.address,
         latitude: toStop.latitude,
@@ -194,11 +197,12 @@ export async function findBookingByReferenceAndEmail(
 export async function confirmBooking(
   database: D1Database,
   lookup: BookingLookup,
+  paymentMethod: PaymentMethod,
   now: string,
 ): Promise<boolean> {
   const confirmedBookings = await drizzle(database)
     .update(bookings)
-    .set({ status: "confirmed", paid_at: now })
+    .set({ status: "confirmed", paid_at: now, payment_method: paymentMethod })
     .where(
       and(
         matchesReferenceAndEmail(lookup),
@@ -209,6 +213,37 @@ export async function confirmBooking(
     .returning({ id: bookings.id });
 
   return confirmedBookings.length > 0;
+}
+
+export async function cancelUnpaidBooking(
+  database: D1Database,
+  lookup: BookingLookup,
+  now: string,
+): Promise<boolean> {
+  const drizzleDb = drizzle(database);
+  const isCancellable = and(
+    matchesReferenceAndEmail(lookup),
+    eq(bookings.status, "pending_payment"),
+    gt(bookings.payment_due_at, now),
+  );
+  const cancellableBookingIds = drizzleDb
+    .select({ id: bookings.id })
+    .from(bookings)
+    .where(isCancellable);
+
+  const results = await drizzleDb.batch([
+    drizzleDb
+      .update(tickets)
+      .set({ voided_at: now })
+      .where(and(inArray(tickets.booking_id, cancellableBookingIds), isNull(tickets.voided_at))),
+    drizzleDb
+      .update(bookings)
+      .set({ status: "cancelled" })
+      .where(isCancellable)
+      .returning({ id: bookings.id }),
+  ]);
+
+  return results[1].length > 0;
 }
 
 function matchesReferenceAndEmail({ reference, contactEmail }: BookingLookup): SQL | undefined {

@@ -1,14 +1,17 @@
 import { getTicketPrice, sumTicketPrices } from "#shared/prices";
 import type {
+  BookingCancelResponse,
   BookingLookupResponse,
   BookingPaymentResponse,
   CreateBookingRequest,
   CreateBookingResponse,
+  PaymentMethod,
   TripStatus,
 } from "#shared/schemas";
 import { PAYMENT_WINDOW_MINUTES } from "#shared/time";
 import {
   type BookingLookup,
+  cancelUnpaidBooking,
   confirmBooking,
   findBookingByReferenceAndEmail,
   saveBooking,
@@ -159,12 +162,45 @@ type PayBookingResult =
 export async function payBooking(
   database: D1Database,
   lookup: BookingLookup,
+  paymentMethod: PaymentMethod,
 ): Promise<PayBookingResult> {
   const now = toDatabaseTimestamp(Date.now());
-  const isConfirmed = await confirmBooking(database, lookup, now);
+  const isConfirmed = await confirmBooking(database, lookup, paymentMethod, now);
 
   if (isConfirmed) {
     return { ok: true, booking: { reference: lookup.reference, status: "confirmed" } };
+  }
+
+  const booking = await findBookingByReferenceAndEmail(database, lookup);
+
+  if (booking === undefined) {
+    return { ok: false, error: "booking_not_found" };
+  }
+
+  if (booking.status === "confirmed") {
+    return { ok: false, error: "already_paid" };
+  }
+
+  if (booking.status === "cancelled") {
+    return { ok: false, error: "booking_cancelled" };
+  }
+
+  return { ok: false, error: "payment_expired" };
+}
+
+type CancelBookingResult =
+  | { ok: true; booking: BookingCancelResponse }
+  | { ok: false; error: PaymentError };
+
+export async function cancelBooking(
+  database: D1Database,
+  lookup: BookingLookup,
+): Promise<CancelBookingResult> {
+  const now = toDatabaseTimestamp(Date.now());
+  const isCancelled = await cancelUnpaidBooking(database, lookup, now);
+
+  if (isCancelled) {
+    return { ok: true, booking: { reference: lookup.reference, status: "cancelled" } };
   }
 
   const booking = await findBookingByReferenceAndEmail(database, lookup);

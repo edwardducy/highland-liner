@@ -1,16 +1,19 @@
 import { Hono } from "hono";
 import {
+  type BookingCancelResponse,
   BookingContactSchema,
   type BookingLookupResponse,
   type BookingPaymentResponse,
   BookingReferenceParamsSchema,
   CreateBookingRequestSchema,
   type CreateBookingResponse,
+  PayBookingRequestSchema,
 } from "#shared/schemas";
 import { rateLimit } from "../middleware/rate-limit";
 import { validate } from "../middleware/validate";
 import {
   type BookingError,
+  cancelBooking,
   createBooking,
   findBooking,
   type PaymentError,
@@ -45,7 +48,7 @@ const bookingRouter = new Hono<{ Bindings: Env }>()
 
       if (!result.ok) {
         const { status, message } = BOOKING_ERRORS[result.error];
-        return context.json({ error: message }, status);
+        return context.json({ error: message, code: result.error }, status);
       }
 
       const responseBody: CreateBookingResponse = result.booking;
@@ -77,19 +80,46 @@ const bookingRouter = new Hono<{ Bindings: Env }>()
     "/:reference/payment",
     rateLimit("payment"),
     validate("param", BookingReferenceParamsSchema),
+    validate("json", PayBookingRequestSchema),
+    async (context) => {
+      const { reference } = context.req.valid("param");
+      const { contact_email, payment_method } = context.req.valid("json");
+
+      const result = await payBooking(
+        context.env.DB,
+        { reference, contactEmail: contact_email },
+        payment_method,
+      );
+
+      if (!result.ok) {
+        const { status, message } = PAYMENT_ERRORS[result.error];
+        return context.json({ error: message, code: result.error }, status);
+      }
+
+      const responseBody: BookingPaymentResponse = result.booking;
+      return context.json(responseBody, 200);
+    },
+  )
+  .post(
+    "/:reference/cancel",
+    rateLimit("cancel"),
+    validate("param", BookingReferenceParamsSchema),
     validate("json", BookingContactSchema),
     async (context) => {
       const { reference } = context.req.valid("param");
       const { contact_email } = context.req.valid("json");
 
-      const result = await payBooking(context.env.DB, { reference, contactEmail: contact_email });
+      const result = await cancelBooking(context.env.DB, {
+        reference,
+        contactEmail: contact_email,
+      });
 
       if (!result.ok) {
         const { status, message } = PAYMENT_ERRORS[result.error];
-        return context.json({ error: message }, status);
+        return context.json({ error: message, code: result.error }, status);
       }
 
-      const responseBody: BookingPaymentResponse = result.booking;
+      const responseBody: BookingCancelResponse = result.booking;
       return context.json(responseBody, 200);
     },
   );

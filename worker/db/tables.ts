@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { BOOKING_STATUSES, PASSENGER_TYPES, TRIP_STATUSES } from "#shared/schemas";
+import { BOOKING_STATUSES, PASSENGER_TYPES, PAYMENT_METHODS, TRIP_STATUSES } from "#shared/schemas";
 
 const currentTimestamp = sql`(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))`;
 
@@ -100,6 +100,7 @@ export const bookings = sqliteTable("bookings", {
   status: text({ enum: BOOKING_STATUSES }).notNull().default("pending_payment"),
   payment_due_at: text().notNull(),
   paid_at: text(),
+  payment_method: text({ enum: PAYMENT_METHODS }),
   created_at: text().notNull().default(currentTimestamp),
 });
 

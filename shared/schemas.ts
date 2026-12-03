@@ -8,6 +8,7 @@ import {
 export const TRIP_STATUSES = ["scheduled", "cancelled"] as const;
 export const BOOKING_STATUSES = ["pending_payment", "confirmed", "expired", "cancelled"] as const;
 export const PASSENGER_TYPES = ["regular", "student", "senior", "pwd"] as const;
+export const PAYMENT_METHODS = ["gcash", "maya", "card"] as const;
 
 const BOOKING_REFERENCE_PATTERN = new RegExp(
   `^${BOOKING_REFERENCE_PREFIX}[${BOOKING_REFERENCE_ALPHABET}]{${BOOKING_REFERENCE_LENGTH}}$`,
@@ -191,7 +192,15 @@ export const BookingContactSchema = z.object({
   contact_email: ContactEmailSchema,
 });
 
+const PaymentMethodSchema = z.enum(PAYMENT_METHODS);
+export type PaymentMethod = z.infer<typeof PaymentMethodSchema>;
+
+export const PayBookingRequestSchema = BookingContactSchema.extend({
+  payment_method: PaymentMethodSchema,
+});
+
 const BookingStopSchema = z.object({
+  slug: StopSlugSchema,
   name: z.string(),
   address: z.string(),
   latitude: z.number(),
@@ -203,6 +212,7 @@ export const BookingLookupResponseSchema = z.object({
   reference: z.string(),
   status: z.enum(BOOKING_STATUSES),
   payment_due_at: z.string(),
+  payment_method: PaymentMethodSchema.nullable(),
   fare_centavos: z.number().int(),
   total_centavos: z.number().int(),
   from_stop: BookingStopSchema,
@@ -235,3 +245,9 @@ export const BookingPaymentResponseSchema = z.object({
   status: z.literal("confirmed"),
 });
 export type BookingPaymentResponse = z.infer<typeof BookingPaymentResponseSchema>;
+
+export const BookingCancelResponseSchema = z.object({
+  reference: z.string(),
+  status: z.literal("cancelled"),
+});
+export type BookingCancelResponse = z.infer<typeof BookingCancelResponseSchema>;

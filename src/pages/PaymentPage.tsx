@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from "react";
-import { Navigate, useNavigate } from "react-router";
-import type { BookingLookupResponse } from "#shared/schemas";
-import { PAYMENT_WINDOW_MINUTES } from "#shared/time";
+import { Link, Navigate, useNavigate } from "react-router";
+import { DISCOUNT_PERCENT } from "#shared/prices";
+import { type BookingLookupResponse, PAYMENT_METHODS, type PaymentMethod } from "#shared/schemas";
+import { getPhilippineDate, PAYMENT_WINDOW_MINUTES } from "#shared/time";
 import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
 import {
   CheckoutPage,
@@ -11,23 +12,16 @@ import {
 } from "@/components/Checkout";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
+import { Button } from "@/components/ui/button";
 import { useCurrentTime } from "@/hooks/useCurrentTime";
-import { usePayBooking } from "@/queries/bookings";
-import { isPaymentOverdue } from "@/utils/bookings";
+import { useCancelBooking, usePayBooking } from "@/queries/bookings";
+import { ARRIVE_EARLY_MINUTES, isPaymentOverdue } from "@/utils/bookings";
+import { PAYMENT_METHOD_LABELS } from "@/utils/payments";
 import { formatPeso } from "@/utils/prices";
+import { forgetBooking } from "@/utils/savedBookings";
 import { getPlaceName } from "@/utils/stops";
 import { formatCountdown } from "@/utils/time";
-import { getDepartureTime } from "@/utils/trips";
-
-type PaymentMethod = "gcash" | "maya" | "card";
-
-const PAYMENT_METHODS: PaymentMethod[] = ["gcash", "maya", "card"];
-
-const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  gcash: "GCash",
-  maya: "Maya",
-  card: "Credit or debit card",
-};
+import { getDepartureTime, getSearchPath } from "@/utils/trips";
 
 const FEW_MINUTES_LEFT_MS = 2 * 60 * 1000;
 
@@ -53,7 +47,19 @@ function Payment({ booking, contactEmail }: PaymentProps) {
   const navigate = useNavigate();
   const now = useCurrentTime();
   const pay = usePayBooking(booking.reference, contactEmail);
+  const cancel = useCancelBooking(booking.reference, contactEmail);
   const [method, setMethod] = useState<PaymentMethod>("gcash");
+  const [isConfirmingCancel, setIsConfirmingCancel] = useState(false);
+  const tripSearchPath = getSearchPath({
+    from: booking.from_stop.slug,
+    to: booking.to_stop.slug,
+    date: getPhilippineDate(Date.parse(getDepartureTime(booking.trip))),
+  });
+  const searchAgainLink = (
+    <Link to={tripSearchPath} className="font-semibold text-brand-700 underline">
+      See trips that day
+    </Link>
+  );
 
   const ticketPath = `/bookings/${booking.reference}`;
   const pageState: BookingPageState = { contactEmail };
@@ -65,15 +71,15 @@ function Payment({ booking, contactEmail }: PaymentProps) {
 
   if (booking.status === "cancelled") {
     return (
-      <PageMessage title="This booking is cancelled">
-        Its seats are no longer held. You can search the trip again for open seats.
+      <PageMessage title="This booking is cancelled" action={searchAgainLink}>
+        Its seats were released and nothing was charged.
       </PageMessage>
     );
   }
 
   if (isPaymentOverdue(booking, now)) {
     return (
-      <PageMessage title="Time's up: your seats were released">
+      <PageMessage title="Time's up: your seats were released" action={searchAgainLink}>
         Booking {booking.reference} wasn't paid within {PAYMENT_WINDOW_MINUTES} minutes, so other
         travelers can now book those seats. Nothing was charged.
       </PageMessage>
@@ -82,7 +88,7 @@ function Payment({ booking, contactEmail }: PaymentProps) {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    pay.mutate(undefined, {
+    pay.mutate(method, {
       onSuccess: () => navigate(ticketPath, { replace: true, state: pageState }),
     });
   }
@@ -152,9 +158,70 @@ function Payment({ booking, contactEmail }: PaymentProps) {
           </p>
         )}
 
+        <section className={`px-5 py-5 sm:px-6 ${cardClassName}`}>
+          <h2 className="font-semibold">Before you pay</h2>
+          <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm text-slate-700">
+            <li>
+              Tickets can't be refunded or moved to another trip. If we cancel the trip, you get
+              your money back in full.
+            </li>
+            <li>
+              Be at {booking.from_stop.name} {ARRIVE_EARLY_MINUTES} minutes before departure. The
+              bus leaves on time.
+            </li>
+            {booking.tickets.some((ticket) => ticket.passenger_type !== "regular") && (
+              <li>
+                Passengers with a {DISCOUNT_PERCENT}% discount must show a valid ID when boarding,
+                or pay the difference.
+              </li>
+            )}
+          </ul>
+        </section>
+
         <div className="flex flex-col gap-2 text-sm text-slate-600">
           <p>We never ask you to pay by remittance or to a personal GCash or Maya number.</p>
           <p>This is a demo: no money is charged.</p>
+        </div>
+
+        <div className="border-t border-slate-300 pt-4 text-sm">
+          {isConfirmingCancel ? (
+            <div className="flex flex-col items-start gap-3">
+              <p className="text-slate-700">
+                Release {booking.tickets.length === 1 ? "this seat" : "these seats"} so other
+                travelers can book {booking.tickets.length === 1 ? "it" : "them"}?
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={cancel.isPending}
+                  onClick={() =>
+                    cancel.mutate(undefined, {
+                      onSuccess: () => forgetBooking(booking.reference),
+                    })
+                  }
+                >
+                  {cancel.isPending ? "Releasing…" : "Yes, release"}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setIsConfirmingCancel(false)}>
+                  Keep my seats
+                </Button>
+              </div>
+              {cancel.isError && (
+                <p role="alert" className="text-red-800">
+                  {cancel.error.message}
+                </p>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsConfirmingCancel(true)}
+              className="font-semibold text-slate-600 underline underline-offset-4 hover:text-slate-900"
+            >
+              I don't want these seats anymore
+            </button>
+          )}
         </div>
       </form>
     </CheckoutPage>

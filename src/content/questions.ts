@@ -19,7 +19,7 @@ export const QUESTIONS = [
     id: "paying",
     topic: "Paying",
     question: "How long do I have to pay?",
-    answer: `${PAYMENT_WINDOW_MINUTES} minutes after you choose your seats. Your seats are held until then, and released if the booking isn't paid.`,
+    answer: `${PAYMENT_WINDOW_MINUTES} minutes after you enter the passenger details. Your seats are held until then, and released if the booking isn't paid.`,
   },
   {
     id: "baggage",

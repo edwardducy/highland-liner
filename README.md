@@ -37,7 +37,7 @@ A full-stack bus reservation system and public demo for **Highland Liner**, a fi
 ```text
 .
 ├── docs/                  # User research (docs/users.md) and README screenshots
-├── migrations/            # Cloudflare D1 SQL migrations (0001–0005)
+├── migrations/            # Cloudflare D1 SQL migrations (0001–0006)
 ├── public/                # Static public assets
 ├── shared/                # Shared Zod schemas, pricing, time, and reference helpers
 ├── src/                   # React SPA (pages, components, queries, content, utils)
