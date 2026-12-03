@@ -1,4 +1,4 @@
-import { Ticket } from "lucide-react";
+import { ShieldCheck, Ticket } from "lucide-react";
 import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Footer } from "@/components/Footer";
 import { Logo } from "@/components/Logo";
@@ -6,6 +6,10 @@ import { Logo } from "@/components/Logo";
 export function Layout() {
   const location = useLocation();
   const isOverPhoto = location.pathname === "/";
+  // Checkout keeps riders on task: no footer full of links between them and paying.
+  const isCheckout =
+    /^\/trips\/[^/]+\/seats$/.test(location.pathname) ||
+    /^\/bookings\/[^/]+\/payment$/.test(location.pathname);
 
   const headerClassName = isOverPhoto
     ? "absolute inset-x-0 top-0 z-10 text-white"
@@ -38,7 +42,18 @@ export function Layout() {
       </div>
       <ScrollRestoration />
 
-      <Footer />
+      {isCheckout ? <CheckoutFooter /> : <Footer />}
     </div>
+  );
+}
+
+function CheckoutFooter() {
+  return (
+    <footer className="border-t border-slate-200 bg-cream">
+      <p className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-5 text-xs text-slate-600">
+        <ShieldCheck size={18} className="shrink-0 text-brand-700" aria-hidden="true" />
+        We never ask for payment by remittance or to a personal GCash or Maya number.
+      </p>
+    </footer>
   );
 }

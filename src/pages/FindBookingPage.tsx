@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
 import { type FormEvent, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { BOOKING_REFERENCE_PREFIX } from "#shared/references";
 import { BookingContactSchema, BookingReferenceParamsSchema } from "#shared/schemas";
 import type { BookingPageState } from "@/components/BookingLoader";
@@ -9,6 +10,8 @@ import { Field, inputClassName } from "@/components/Field";
 import { PageTitle } from "@/components/PageTitle";
 import { Button } from "@/components/ui/button";
 import { bookingQueryOptions } from "@/queries/bookings";
+import { getSavedBookings, type SavedBooking } from "@/utils/savedBookings";
+import { formatShortDate, formatTime } from "@/utils/time";
 
 type FieldErrors = {
   reference?: string;
@@ -64,6 +67,8 @@ export function FindBookingPage() {
       <p className="mt-1 text-slate-600">
         See your ticket, pay for a booking you started, or check if your trip is delayed.
       </p>
+
+      <SavedBookings />
 
       <form
         onSubmit={handleSubmit}
@@ -134,4 +139,47 @@ function removeReferencePrefix(input: string): string {
   }
 
   return upperCased;
+}
+
+function SavedBookings() {
+  const [savedBookings] = useState(getSavedBookings);
+
+  if (savedBookings.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="mt-6">
+      <h2 className="text-sm font-semibold text-slate-800">On this device</h2>
+      <ul className={`mt-2 overflow-hidden ${cardClassName}`}>
+        {savedBookings.map((booking) => (
+          <li key={booking.reference} className="border-t border-slate-200 first:border-t-0">
+            <SavedBookingLink booking={booking} />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-sm font-semibold text-slate-800">Or look up another booking</p>
+    </section>
+  );
+}
+
+function SavedBookingLink({ booking }: { booking: SavedBooking }) {
+  const state: BookingPageState = { contactEmail: booking.contactEmail };
+
+  return (
+    <Link
+      to={`/bookings/${booking.reference}`}
+      state={state}
+      className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-brand-50/50"
+    >
+      <span className="min-w-0">
+        <span className="block font-semibold">{booking.title}</span>
+        <span className="block text-sm text-slate-600">
+          {formatShortDate(booking.departureAt)} · {formatTime(booking.departureAt)} ·{" "}
+          {booking.reference}
+        </span>
+      </span>
+      <ChevronRight size={20} className="shrink-0 text-brand-700" aria-hidden="true" />
+    </Link>
+  );
 }

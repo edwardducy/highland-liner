@@ -1,4 +1,5 @@
 import { CircleCheck, MapPin } from "lucide-react";
+import { useEffect } from "react";
 import { Link, Navigate } from "react-router";
 import type { BookingLookupResponse } from "#shared/schemas";
 import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
@@ -8,8 +9,10 @@ import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { QrCode } from "@/components/QrCode";
 import { ARRIVE_EARLY_MINUTES, isPaymentOverdue } from "@/utils/bookings";
-import { PASSENGER_TYPE_LABELS } from "@/utils/passengers";
+import { DISCOUNT_ID_HINTS, PASSENGER_TYPE_LABELS } from "@/utils/passengers";
+import { PAYMENT_METHOD_LABELS } from "@/utils/payments";
 import { formatPeso } from "@/utils/prices";
+import { saveBooking } from "@/utils/savedBookings";
 import { getMapLink, getPlaceName } from "@/utils/stops";
 import { addMinutesToTimestamp, formatShortDate, formatTime } from "@/utils/time";
 import { getDepartureTime, isTripDelayed } from "@/utils/trips";
@@ -54,13 +57,25 @@ function TicketContent({ booking, contactEmail }: TicketContentProps) {
     return <Navigate to={`/bookings/${booking.reference}/payment`} replace state={pageState} />;
   }
 
-  return <ConfirmedTicket booking={booking} />;
+  return <ConfirmedTicket booking={booking} contactEmail={contactEmail} />;
 }
 
-function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
+function ConfirmedTicket({ booking, contactEmail }: TicketContentProps) {
   const { trip } = booking;
   const isTripCancelled = trip.status === "cancelled";
+  const fromPlace = getPlaceName(booking.from_stop.name);
   const toPlace = getPlaceName(booking.to_stop.name);
+  const departureAt = getDepartureTime(trip);
+
+  // Keep the ticket one tap away on this device, wherever the rider opened it from.
+  useEffect(() => {
+    saveBooking({
+      reference: booking.reference,
+      contactEmail,
+      title: `${fromPlace} to ${toPlace}`,
+      departureAt,
+    });
+  }, [booking.reference, contactEmail, fromPlace, toPlace, departureAt]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16">
@@ -82,6 +97,10 @@ function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
           </p>
         </>
       )}
+      <p className="mt-4 inline-flex items-baseline gap-2 rounded-xl bg-white px-4 py-2.5 ring-1 ring-slate-900/5">
+        <span className="text-sm text-slate-600">Booking reference</span>
+        <span className="font-display text-lg font-bold tracking-wider">{booking.reference}</span>
+      </p>
 
       <div className="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
@@ -108,11 +127,11 @@ function ConfirmedTicket({ booking }: { booking: BookingLookupResponse }) {
           )}
           <PaidCard booking={booking} />
           <p className="text-sm text-slate-600">
-            To open this ticket again, use{" "}
+            This ticket is saved in this browser under{" "}
             <Link to="/find-booking" className="font-semibold text-brand-700 underline">
               Find my booking
-            </Link>{" "}
-            with {booking.reference} and your email.
+            </Link>
+            . On another phone, open it with {booking.reference} and {contactEmail}.
           </p>
         </aside>
       </div>
@@ -182,16 +201,19 @@ function TerminalCard({ booking }: { booking: BookingLookupResponse }) {
 function PaidCard({ booking }: { booking: BookingLookupResponse }) {
   return (
     <section className={cardClassName}>
-      <div className="flex justify-between gap-4 px-5 py-4 sm:px-6">
-        <span className="text-slate-600">Booking</span>
-        <span className="font-semibold tracking-wider">{booking.reference}</span>
-      </div>
-      <div className="border-t border-slate-200 px-5 py-4 sm:px-6">
+      <div className="px-5 py-4 sm:px-6">
         <FareLines fareCentavos={booking.fare_centavos} passengers={booking.tickets} />
       </div>
-      <div className="flex items-baseline justify-between border-t border-slate-200 px-5 py-4 font-semibold sm:px-6">
-        <span>Total paid</span>
-        <span className="text-xl tabular-nums">{formatPeso(booking.total_centavos)}</span>
+      <div className="border-t border-slate-200 px-5 py-4 sm:px-6">
+        <p className="flex items-baseline justify-between font-semibold">
+          <span>Total paid</span>
+          <span className="text-xl tabular-nums">{formatPeso(booking.total_centavos)}</span>
+        </p>
+        {booking.payment_method !== null && (
+          <p className="text-sm text-slate-600">
+            With {PAYMENT_METHOD_LABELS[booking.payment_method]}
+          </p>
+        )}
       </div>
     </section>
   );
@@ -237,6 +259,11 @@ function BoardingPass({ booking, ticket }: BoardingPassProps) {
         <p className="mt-2 text-xs font-semibold tracking-[0.25em] text-slate-600 uppercase">
           {booking.reference} · Seat {ticket.seat_number}
         </p>
+        {ticket.passenger_type !== "regular" && (
+          <p className="mt-3 w-full rounded-lg bg-amber-50 px-3 py-2 text-center text-sm font-medium text-amber-900">
+            {DISCOUNT_ID_HINTS[ticket.passenger_type]}
+          </p>
+        )}
       </div>
     </li>
   );

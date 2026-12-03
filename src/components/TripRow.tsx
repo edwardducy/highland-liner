@@ -36,7 +36,9 @@ export function TripRow({ trip, seatsPath }: TripRowProps) {
           <p>{formatPeso(trip.price_centavos)}</p>
         </div>
         <div className="mt-0.5 flex items-baseline justify-between gap-3 text-sm">
-          <p className={canSelect ? "text-slate-600" : "text-slate-400"}>{trip.bus_class_name}</p>
+          <p className={canSelect ? "text-slate-600" : "text-slate-400"}>
+            {trip.bus_class_name} · {formatDuration(getDepartureTime(trip), getArrivalTime(trip))}
+          </p>
           {status !== null && <p className={`text-right ${status.color}`}>{status.text}</p>}
         </div>
       </div>
@@ -90,10 +92,19 @@ function getTripStatus(trip: TripSearchResult): TripStatus | null {
     };
   }
 
-  if (trip.seats_left <= FEW_SEATS_LEFT) {
-    const seatWord = trip.seats_left === 1 ? "seat" : "seats";
-    return { text: `${trip.seats_left} ${seatWord} left`, color: "font-medium text-amber-700" };
+  const seatWord = trip.seats_left === 1 ? "seat" : "seats";
+  const color = trip.seats_left <= FEW_SEATS_LEFT ? "font-medium text-amber-700" : "text-slate-600";
+  return { text: `${trip.seats_left} ${seatWord} left`, color };
+}
+
+function formatDuration(departureAt: string, arrivalAt: string): string {
+  const totalMinutes = Math.round((Date.parse(arrivalAt) - Date.parse(departureAt)) / 60_000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours === 0) {
+    return `${minutes} min`;
   }
 
-  return null;
+  return minutes === 0 ? `${hours} hr` : `${hours} hr ${minutes} min`;
 }
