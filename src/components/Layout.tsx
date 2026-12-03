@@ -6,7 +6,6 @@ import { Logo } from "@/components/Logo";
 export function Layout() {
   const location = useLocation();
   const isOverPhoto = location.pathname === "/";
-  // Checkout keeps riders on task: no footer full of links between them and paying.
   const isCheckout =
     /^\/trips\/[^/]+\/seats$/.test(location.pathname) ||
     /^\/bookings\/[^/]+\/payment$/.test(location.pathname);

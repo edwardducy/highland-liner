@@ -67,7 +67,6 @@ function ConfirmedTicket({ booking, contactEmail }: TicketContentProps) {
   const toPlace = getPlaceName(booking.to_stop.name);
   const departureAt = getDepartureTime(trip);
 
-  // Keep the ticket one tap away on this device, wherever the rider opened it from.
   useEffect(() => {
     saveBooking({
       reference: booking.reference,

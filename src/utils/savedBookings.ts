@@ -1,6 +1,3 @@
-// No email is sent, so the browser keeps the bookings made on this device. Without this, a rider
-// who forgets their reference has no way back to their ticket.
-
 const STORAGE_KEY = "highland-liner:bookings";
 const MAX_SAVED_BOOKINGS = 10;
 
@@ -32,9 +29,7 @@ export function forgetBooking(reference: string): void {
 function writeSavedBookings(bookings: SavedBooking[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
-  } catch {
-    // Storage can be full or blocked (private browsing); the booking still works without it.
-  }
+  } catch {}
 }
 
 function isSavedBooking(value: unknown): value is SavedBooking {

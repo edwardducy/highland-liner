@@ -54,7 +54,6 @@ type Step = 1 | 2;
 const FORM_ID = "booking-form";
 const DETAILS_STEP_PARAM = "details";
 
-// Marks the history entry pushed when moving to Details, so going back to Seats can pop it.
 type DetailsStepState = { cameFromSeats: true };
 
 function cameFromSeats(state: unknown): boolean {
@@ -150,7 +149,6 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
   const booking = useCreateBooking(trip.id);
 
   const [passengers, setPassengers] = useState<Passenger[]>([]);
-  // The contact is usually the first passenger, so their name is used until it's changed.
   const [contactName, setContactName] = useState<string | null>(null);
   const [contactMobile, setContactMobile] = useState("");
   const [contactEmail, setContactEmail] = useState("");
@@ -169,8 +167,6 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     changePath: searchPath,
   };
 
-  // The step lives in the URL so the phone's back button returns to the seat map instead of
-  // leaving the booking. Without chosen seats (say, after a reload) there are no details to fill.
   const step: Step =
     searchParams.get("step") === DETAILS_STEP_PARAM && passengers.length > 0 ? 2 : 1;
   const shownContactName = contactName ?? passengers[0]?.passenger_name ?? "";
@@ -285,11 +281,9 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
           departureAt: getDepartureTime(trip),
         });
         const state: BookingPageState = { contactEmail: result.data.contact_email };
-        // Replace, so going back can't resubmit a form whose seats are now held.
         navigate(`/bookings/${reference}/payment`, { state, replace: true });
       },
       onError: (error) => {
-        // The seat map marks the seats someone else just took, so send the rider there.
         if (error instanceof ApiError && error.code === "seat_taken") {
           goBackToSeats();
         }
