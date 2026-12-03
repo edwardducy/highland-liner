@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { DISCOUNT_PERCENT, getTicketPrice } from "#shared/prices";
+import { getTicketPrice } from "#shared/prices";
 import {
   CreateBookingRequestSchema,
   MAX_SEATS_PER_BOOKING,
@@ -397,12 +397,10 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
             </div>
           </section>
         ) : (
-          <>
+          <div className="flex flex-col gap-10">
             {errorList.length > 0 && (
               <ErrorSummary items={errorList} summaryRef={errorSummaryRef} />
             )}
-
-            <p className="text-slate-700">All fields are required.</p>
 
             {passengers.map((passenger, index) => (
               <PassengerFields
@@ -418,16 +416,12 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
               />
             ))}
 
-            <section aria-labelledby="contact-heading" className={cardClassName}>
-              <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
-                <h2 id="contact-heading" className="text-lg font-semibold">
-                  Contact details
-                </h2>
-                <p className="text-slate-600">
-                  Who we contact if the trip is delayed or cancelled.
-                </p>
-              </div>
-              <div className="flex flex-col gap-5 px-5 py-5 sm:px-6">
+            <section aria-labelledby="contact-heading">
+              <h2 id="contact-heading" className="text-lg font-semibold">
+                Contact details
+              </h2>
+              <p className="text-slate-700">Who we contact if the trip is delayed or cancelled.</p>
+              <div className="mt-4 flex flex-col gap-5">
                 <Field id="contact-name" label="Full name" error={errors.contact_name}>
                   <input
                     id="contact-name"
@@ -495,7 +489,7 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
                 {booking.error.message}
               </p>
             )}
-          </>
+          </div>
         )}
       </form>
     </CheckoutPage>
@@ -602,15 +596,12 @@ function PassengerFields({
   const headingId = `passenger-${passenger.seat_number}-heading`;
 
   return (
-    <section aria-labelledby={headingId} className={cardClassName}>
-      <h2
-        id={headingId}
-        className="border-b border-slate-200 px-5 py-4 text-lg font-semibold sm:px-6"
-      >
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId} className="text-lg font-semibold">
         Seat {passenger.seat_number}
-        <span className="font-normal text-slate-600"> · Passenger {number}</span>
+        <span className="font-normal text-slate-700"> · Passenger {number}</span>
       </h2>
-      <div className="flex flex-col gap-5 px-5 py-5 sm:px-6">
+      <div className="mt-4 flex flex-col gap-5">
         <Field id={nameId} label="Full name" error={error}>
           <input
             id={nameId}
@@ -624,11 +615,11 @@ function PassengerFields({
         </Field>
         <fieldset>
           <legend className="font-semibold text-slate-900">Fare</legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <div className={`mt-2 divide-y divide-slate-200 overflow-hidden ${cardClassName}`}>
             {PASSENGER_TYPES.map((type) => (
               <label
                 key={type}
-                className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-slate-300 bg-white px-4 transition-colors hover:bg-slate-50 has-checked:border-brand-700 has-checked:bg-brand-50"
+                className="flex min-h-13 cursor-pointer items-center gap-3 px-4 transition-colors hover:bg-slate-50 has-checked:bg-brand-50"
               >
                 <input
                   type="radio"
@@ -638,13 +629,8 @@ function PassengerFields({
                   onChange={() => onChange({ passenger_type: type })}
                   className="size-5 shrink-0 accent-brand-700"
                 />
-                <span className="flex-1">
-                  {PASSENGER_TYPE_LABELS[type]}
-                  {type !== "regular" && (
-                    <span className="block text-sm text-slate-600">{DISCOUNT_PERCENT}% off</span>
-                  )}
-                </span>
-                <span className="font-semibold tabular-nums">
+                <span className="flex-1">{PASSENGER_TYPE_LABELS[type]}</span>
+                <span className="tabular-nums">
                   {formatPeso(getTicketPrice(fareCentavos, type))}
                 </span>
               </label>

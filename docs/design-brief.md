@@ -27,6 +27,8 @@ the trip. The other pages are task pages, where people are trying to finish some
 ## Visual system for booking pages
 
 - **Background:** cream, as today. **Cards:** white, 16 px corners, a 1 px `slate-200` border and a very soft shadow. One card style everywhere.
+- **Cards only where they group something:** the order summary, the seat map, lists of choices (fares, payment methods) and the trip list. Form sections and notes sit on the page under a plain heading, with no divider below it.
+- **Say it once.** Don't repeat a notice, a price or a rule that's already on the screen.
 - **Type:** Inter for everything. Bricolage only for the page heading (24 px) and the large prices and times.
 - **Colour has one meaning each:**
   - Green: the main action and "selected".
@@ -53,7 +55,7 @@ Wireframes are at 360 px wide. `[ ]` marks a button or tappable area.
 │ [All] [Regular] [Deluxe] [First] │  only if more than one class
 │ ┌──────────────────────────────┐ │
 │ │ 9:30 PM → 2:30 AM⁺¹   ₱1,050 │ │  one row = one link, with chevron
-│ │ First Class · 5 hr  21 left ›│ │
+│ │ First Class · 5 hr  9 left  ›│ │
 │ └──────────────────────────────┘ │
 │ ┌──────────────────────────────┐ │
 │ │ 10:00 PM → 3:00 AM⁺¹    ₱650 │ │
@@ -61,7 +63,8 @@ Wireframes are at 360 px wide. `[ ]` marks a button or tappable area.
 ```
 
 - The times and the price are the largest text. "+1" marks arrival the next day.
-- Seats left is always shown, in amber at 10 or fewer. Sold out, closed and cancelled trips stay in the list, greyed, with the reason.
+- Seats left shows only at 10 or fewer, in amber. Sold out, closed and cancelled trips stay in the list, greyed, with the reason.
+- Filter chips show only the bus class name; prices are already in the rows.
 - The whole row is the tap target. No button inside a link.
 - No results: say so plainly and link to the next day.
 

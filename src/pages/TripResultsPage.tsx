@@ -13,7 +13,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStops } from "@/queries/stops";
 import { useTripSearch } from "@/queries/trips";
-import { formatPeso } from "@/utils/prices";
 import { getPlaceName, getStopName } from "@/utils/stops";
 import { addDaysToDate, formatDayInWords, formatMonthAndDay } from "@/utils/time";
 import { getDepartureTime, getSearchPath } from "@/utils/trips";
@@ -126,7 +125,7 @@ function TripResults({ search }: { search: TripSearchQuery }) {
                 {classOptions.map((option) => (
                   <FilterButton
                     key={option.name}
-                    label={`${option.name} · from ${formatPeso(option.lowestCentavos)}`}
+                    label={option.name}
                     isSelected={activeFilter === option.name}
                     onSelect={() => setClassFilter(option.name)}
                   />

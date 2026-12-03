@@ -50,7 +50,9 @@ export function TripRow({ trip, seatsPath }: TripRowProps) {
           <p className={`whitespace-nowrap ${canSelect ? "text-slate-700" : "text-slate-600"}`}>
             {trip.bus_class_name} · {formatDuration(departureAt, arrivalAt)}
           </p>
-          <p className={`ml-auto text-right whitespace-nowrap ${status.color}`}>{status.text}</p>
+          {status !== null && (
+            <p className={`ml-auto text-right whitespace-nowrap ${status.color}`}>{status.text}</p>
+          )}
         </div>
       </div>
 
@@ -83,7 +85,7 @@ type TripStatus = {
   color: string;
 };
 
-function getTripStatus(trip: TripSearchResult): TripStatus {
+function getTripStatus(trip: TripSearchResult): TripStatus | null {
   if (trip.status === "cancelled") {
     return { text: "Cancelled", color: "font-semibold text-red-700" };
   }
@@ -109,5 +111,5 @@ function getTripStatus(trip: TripSearchResult): TripStatus {
     return { text: `${trip.seats_left} ${seatWord} left`, color: "font-semibold text-amber-800" };
   }
 
-  return { text: `${trip.seats_left} ${seatWord} left`, color: "text-slate-700" };
+  return null;
 }

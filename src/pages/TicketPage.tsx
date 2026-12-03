@@ -8,7 +8,6 @@ import { LogoMark } from "@/components/Logo";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { QrCode } from "@/components/QrCode";
-import { Button } from "@/components/ui/button";
 import { ARRIVE_EARLY_MINUTES, isPaymentOverdue } from "@/utils/bookings";
 import { DISCOUNT_ID_HINTS, PASSENGER_TYPE_LABELS } from "@/utils/passengers";
 import { PAYMENT_METHOD_LABELS } from "@/utils/payments";
@@ -98,7 +97,7 @@ function ConfirmedTicket({ booking, contactEmail }: TicketContentProps) {
           </p>
         </>
       )}
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3">
         <p>
           <span className="text-slate-700">Booking reference </span>
           <span className="font-display text-xl font-bold tracking-wider">{booking.reference}</span>
@@ -198,8 +197,8 @@ function TerminalCard({ booking }: { booking: BookingLookupResponse }) {
 function PaidCard({ booking }: { booking: BookingLookupResponse }) {
   return (
     <section className={cardClassName}>
-      <h2 className="border-b border-slate-200 px-5 py-4 text-lg font-semibold sm:px-6">Receipt</h2>
-      <div className="px-5 py-4 sm:px-6">
+      <div className="px-5 pt-5 pb-4 sm:px-6">
+        <h2 className="mb-3 text-lg font-semibold">Receipt</h2>
         <SeatLines fareCentavos={booking.fare_centavos} passengers={booking.tickets} />
       </div>
       <div className="border-t border-slate-200 px-5 py-4 sm:px-6">
@@ -314,9 +313,14 @@ function CopyButton({ value }: { value: string }) {
   }
 
   return (
-    <Button type="button" variant="outline" onClick={copy} className="min-h-12">
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={isCopied ? "Copied" : `Copy booking reference ${value}`}
+      className="-mx-2 -my-2 inline-flex min-h-12 items-center gap-1.5 rounded-lg px-2 font-semibold text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600"
+    >
       {isCopied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
       <span aria-live="polite">{isCopied ? "Copied" : "Copy"}</span>
-    </Button>
+    </button>
   );
 }

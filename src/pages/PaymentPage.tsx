@@ -137,15 +137,12 @@ function Payment({ booking, contactEmail }: PaymentProps) {
       barLabel="Total"
       showSummaryFirst
     >
-      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <fieldset aria-labelledby="payment-method-heading" className={`min-w-0 ${cardClassName}`}>
-          <h2
-            id="payment-method-heading"
-            className="border-b border-slate-200 px-5 py-4 text-lg font-semibold sm:px-6"
-          >
+      <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-8">
+        <fieldset aria-labelledby="payment-method-heading" className="min-w-0">
+          <h2 id="payment-method-heading" className="text-lg font-semibold">
             Pay with
           </h2>
-          <ul>
+          <ul className={`mt-3 overflow-hidden ${cardClassName}`}>
             {PAYMENT_METHODS.map((option) => (
               <li key={option} className="border-t border-slate-200 first:border-t-0">
                 <label className="flex min-h-14 cursor-pointer items-center gap-3 px-5 transition-colors hover:bg-slate-50 has-checked:bg-brand-50 sm:px-6">
@@ -170,7 +167,7 @@ function Payment({ booking, contactEmail }: PaymentProps) {
           </p>
         )}
 
-        <section className={`px-5 py-5 sm:px-6 ${cardClassName}`}>
+        <section>
           <h2 className="text-lg font-semibold">Before you pay</h2>
           <ul className="mt-2 flex list-disc flex-col gap-2 pl-5 text-slate-700 marker:text-slate-500">
             <li>
@@ -190,12 +187,9 @@ function Payment({ booking, contactEmail }: PaymentProps) {
           </ul>
         </section>
 
-        <div className="flex flex-col gap-2 text-sm text-slate-600">
-          <p>We never ask you to pay by remittance or to a personal GCash or Maya number.</p>
-          <p>This is a demo: no money is charged.</p>
-        </div>
+        <p className="text-sm text-slate-600">This is a demo: no money is charged.</p>
 
-        <div className="border-t border-slate-300 pt-4">
+        <div>
           {isConfirmingCancel ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-slate-700">
