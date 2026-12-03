@@ -1,3 +1,4 @@
+import { Clock } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { DISCOUNT_PERCENT } from "#shared/prices";
@@ -12,7 +13,7 @@ import {
 } from "@/components/Checkout";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useCurrentTime } from "@/hooks/useCurrentTime";
 import { useCancelBooking, usePayBooking } from "@/queries/bookings";
 import { ARRIVE_EARLY_MINUTES, isPaymentOverdue } from "@/utils/bookings";
@@ -56,7 +57,10 @@ function Payment({ booking, contactEmail }: PaymentProps) {
     date: getPhilippineDate(Date.parse(getDepartureTime(booking.trip))),
   });
   const searchAgainLink = (
-    <Link to={tripSearchPath} className="font-semibold text-brand-700 underline">
+    <Link
+      to={tripSearchPath}
+      className={buttonVariants({ size: "lg", className: "bg-brand-700 hover:bg-brand-800" })}
+    >
       See trips that day
     </Link>
   );
@@ -107,14 +111,21 @@ function Payment({ booking, contactEmail }: PaymentProps) {
       step={3}
       title="Pay for your booking"
       subtitle={
-        <p role="timer" className="mt-1 text-slate-600">
-          Your seats are held for{" "}
-          <span
-            className={`font-semibold tabular-nums ${isFewMinutesLeft ? "text-amber-700" : "text-slate-900"}`}
-          >
-            {formatCountdown(timeLeftMs)}
+        <p
+          className={`mt-3 flex items-center gap-3 rounded-xl px-4 py-3 ${
+            isFewMinutesLeft
+              ? "bg-amber-50 text-amber-900 ring-1 ring-amber-300"
+              : "bg-brand-50 text-brand-900"
+          }`}
+        >
+          <Clock size={20} className="shrink-0" aria-hidden="true" />
+          <span>
+            Your seats are held for{" "}
+            <span role="timer" className="font-bold tabular-nums">
+              {formatCountdown(timeLeftMs)}
+            </span>
+            . Pay before then to keep them.
           </span>
-          .
         </p>
       }
       trip={checkoutTrip}
@@ -124,19 +135,20 @@ function Payment({ booking, contactEmail }: PaymentProps) {
       buttonLabel={payLabel}
       isButtonDisabled={pay.isPending}
       barLabel="Total"
+      showSummaryFirst
     >
       <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-6">
         <fieldset aria-labelledby="payment-method-heading" className={`min-w-0 ${cardClassName}`}>
           <h2
             id="payment-method-heading"
-            className="border-b border-slate-200 px-5 py-4 font-semibold sm:px-6"
+            className="border-b border-slate-200 px-5 py-4 text-lg font-semibold sm:px-6"
           >
             Pay with
           </h2>
           <ul>
             {PAYMENT_METHODS.map((option) => (
               <li key={option} className="border-t border-slate-200 first:border-t-0">
-                <label className="flex h-14 cursor-pointer items-center gap-3 px-5 sm:px-6">
+                <label className="flex min-h-14 cursor-pointer items-center gap-3 px-5 transition-colors hover:bg-slate-50 has-checked:bg-brand-50 sm:px-6">
                   <input
                     type="radio"
                     name="payment-method"
@@ -159,8 +171,8 @@ function Payment({ booking, contactEmail }: PaymentProps) {
         )}
 
         <section className={`px-5 py-5 sm:px-6 ${cardClassName}`}>
-          <h2 className="font-semibold">Before you pay</h2>
-          <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm text-slate-700">
+          <h2 className="text-lg font-semibold">Before you pay</h2>
+          <ul className="mt-2 flex list-disc flex-col gap-2 pl-5 text-slate-700 marker:text-slate-500">
             <li>
               Tickets can't be refunded or moved to another trip. If we cancel the trip, you get
               your money back in full.
@@ -183,7 +195,7 @@ function Payment({ booking, contactEmail }: PaymentProps) {
           <p>This is a demo: no money is charged.</p>
         </div>
 
-        <div className="border-t border-slate-300 pt-4 text-sm">
+        <div className="border-t border-slate-300 pt-4">
           {isConfirmingCancel ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-slate-700">
@@ -194,6 +206,7 @@ function Payment({ booking, contactEmail }: PaymentProps) {
                 <Button
                   type="button"
                   variant="outline"
+                  size="lg"
                   disabled={cancel.isPending}
                   onClick={() =>
                     cancel.mutate(undefined, {
@@ -203,7 +216,12 @@ function Payment({ booking, contactEmail }: PaymentProps) {
                 >
                   {cancel.isPending ? "Releasing…" : "Yes, release"}
                 </Button>
-                <Button type="button" variant="ghost" onClick={() => setIsConfirmingCancel(false)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="lg"
+                  onClick={() => setIsConfirmingCancel(false)}
+                >
                   Keep my seats
                 </Button>
               </div>
@@ -217,7 +235,7 @@ function Payment({ booking, contactEmail }: PaymentProps) {
             <button
               type="button"
               onClick={() => setIsConfirmingCancel(true)}
-              className="font-semibold text-slate-600 underline underline-offset-4 hover:text-slate-900"
+              className="-my-3 min-h-12 font-semibold text-slate-700 underline underline-offset-4 hover:text-slate-900"
             >
               I don't want these seats anymore
             </button>

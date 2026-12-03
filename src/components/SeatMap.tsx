@@ -33,7 +33,7 @@ export function SeatMap({
   const { rows, backRow } = buildBusPlan(layout);
   const columnCount = layout.left_seats_per_row + 1 + layout.right_seats_per_row;
   const firstRightColumn = layout.left_seats_per_row + 2;
-  const comfortRoomTextSize = layout.right_seats_per_row === 1 ? "text-xs" : "text-sm";
+  const comfortRoomLabel = layout.right_seats_per_row === 1 ? "CR" : "Comfort room";
 
   function renderSeat(seatNumber: number) {
     const isSelected = selectedSeats.includes(seatNumber);
@@ -58,52 +58,61 @@ export function SeatMap({
   }
 
   return (
-    <div
-      className="mx-auto grid w-fit gap-2.5"
-      style={{ gridTemplateColumns: `repeat(${columnCount}, ${SEAT_SIZE})` }}
-    >
-      {rows.map((row, rowIndex) => {
-        const gridRow = rowIndex + 1;
+    <div className="mx-auto w-fit">
+      <p className="mb-4 flex items-center gap-3 text-sm font-semibold text-slate-700">
+        <span className="h-px flex-1 bg-slate-300" />
+        Front of bus
+        <span className="h-px flex-1 bg-slate-300" />
+      </p>
+      <div
+        className="grid gap-2.5"
+        style={{ gridTemplateColumns: `repeat(${columnCount}, ${SEAT_SIZE})` }}
+      >
+        {rows.map((row, rowIndex) => {
+          const gridRow = rowIndex + 1;
 
-        return (
-          <Fragment key={row.left[0]}>
-            {row.left.map((seatNumber, index) => renderPlacedSeat(seatNumber, gridRow, index + 1))}
-            {row.right.map((seatNumber, index) =>
-              renderPlacedSeat(seatNumber, gridRow, firstRightColumn + index),
-            )}
-            {row.comfortRoomRows > 0 && (
-              <div
-                className={`flex items-center justify-center rounded-xl bg-slate-50 text-center text-slate-500 ring-[1.5px] ring-slate-200 ring-inset ${comfortRoomTextSize}`}
-                style={{
-                  gridRow: `${gridRow} / span ${row.comfortRoomRows}`,
-                  gridColumn: `${firstRightColumn} / span ${layout.right_seats_per_row}`,
-                }}
-              >
-                Comfort Room
-              </div>
-            )}
-          </Fragment>
-        );
-      })}
-      {backRow.length > 0 && (
-        <div
-          className="flex justify-between"
-          style={{ gridRow: rows.length + 1, gridColumn: "1 / -1" }}
-        >
-          {backRow.map((seatNumber) => (
-            <div key={seatNumber}>{renderSeat(seatNumber)}</div>
-          ))}
-        </div>
-      )}
+          return (
+            <Fragment key={row.left[0]}>
+              {row.left.map((seatNumber, index) =>
+                renderPlacedSeat(seatNumber, gridRow, index + 1),
+              )}
+              {row.right.map((seatNumber, index) =>
+                renderPlacedSeat(seatNumber, gridRow, firstRightColumn + index),
+              )}
+              {row.comfortRoomRows > 0 && (
+                <div
+                  className={`flex items-center justify-center rounded-xl bg-slate-100 text-center text-slate-700 text-sm`}
+                  style={{
+                    gridRow: `${gridRow} / span ${row.comfortRoomRows}`,
+                    gridColumn: `${firstRightColumn} / span ${layout.right_seats_per_row}`,
+                  }}
+                >
+                  {comfortRoomLabel}
+                </div>
+              )}
+            </Fragment>
+          );
+        })}
+        {backRow.length > 0 && (
+          <div
+            className="flex justify-between"
+            style={{ gridRow: rows.length + 1, gridColumn: "1 / -1" }}
+          >
+            {backRow.map((seatNumber) => (
+              <div key={seatNumber}>{renderSeat(seatNumber)}</div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
 export function SeatLegend() {
   return (
-    <ul className="flex gap-4 text-sm text-slate-600">
+    <ul className="flex gap-4 text-sm text-slate-700">
       <li className="flex items-center gap-1.5">
-        <span className="size-4 rounded bg-white ring-[1.5px] ring-slate-400 ring-inset" />
+        <span className="size-4 rounded bg-white ring-[1.5px] ring-slate-500 ring-inset" />
         Open
       </li>
       <li className="flex items-center gap-1.5">
@@ -111,7 +120,7 @@ export function SeatLegend() {
         Yours
       </li>
       <li className="flex items-center gap-1.5">
-        <span className="size-4 rounded bg-slate-200" />
+        <span className="size-4 rounded bg-slate-300" />
         Taken
       </li>
     </ul>
@@ -128,11 +137,11 @@ type SeatProps = {
 
 function Seat({ seatNumber, isTaken, isSelected, isLocked, onToggle }: SeatProps) {
   let className =
-    "bg-white font-semibold text-slate-900 ring-[1.5px] ring-slate-400 ring-inset hover:ring-brand-600";
+    "bg-white font-semibold text-slate-900 ring-[1.5px] ring-slate-500 ring-inset hover:bg-brand-50 hover:ring-brand-700";
   let label = `Seat ${seatNumber}`;
 
   if (isTaken) {
-    className = "cursor-not-allowed bg-slate-200 text-slate-500";
+    className = "cursor-not-allowed bg-slate-300 text-slate-700";
     label = `Seat ${seatNumber}, taken`;
   } else if (isLocked) {
     className = "cursor-not-allowed bg-white text-slate-400 ring-[1.5px] ring-slate-200 ring-inset";

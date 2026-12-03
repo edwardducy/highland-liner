@@ -85,6 +85,7 @@ function LoadedBooking({ reference, contactEmail, onChangeEmail, children }: Loa
           key={contactEmail}
           reference={reference}
           onSubmit={onChangeEmail}
+          initialEmail={contactEmail}
           initialError={booking.error.message}
         />
       );
@@ -93,7 +94,7 @@ function LoadedBooking({ reference, contactEmail, onChangeEmail, children }: Loa
     return (
       <div className="mx-auto flex max-w-2xl flex-col items-start gap-3 px-4 py-8">
         <p className="text-slate-700">{booking.error.message}</p>
-        <Button variant="outline" onClick={() => booking.refetch()}>
+        <Button variant="outline" size="lg" onClick={() => booking.refetch()}>
           Try again
         </Button>
       </div>
@@ -106,11 +107,12 @@ function LoadedBooking({ reference, contactEmail, onChangeEmail, children }: Loa
 type EmailFormProps = {
   reference: string;
   onSubmit: (email: string) => void;
+  initialEmail?: string;
   initialError?: string;
 };
 
-function EmailForm({ reference, onSubmit, initialError }: EmailFormProps) {
-  const [email, setEmail] = useState("");
+function EmailForm({ reference, onSubmit, initialEmail = "", initialError }: EmailFormProps) {
+  const [email, setEmail] = useState(initialEmail);
   const [error, setError] = useState(initialError);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -129,7 +131,7 @@ function EmailForm({ reference, onSubmit, initialError }: EmailFormProps) {
     <div className="mx-auto max-w-2xl px-4 py-8">
       <div className={`p-5 sm:p-6 ${cardClassName}`}>
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-          <h1 className="text-xl font-bold">Booking {reference}</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight">Booking {reference}</h1>
           <p className="text-slate-700">
             To keep your booking private, enter the email used when booking.
           </p>
@@ -148,7 +150,9 @@ function EmailForm({ reference, onSubmit, initialError }: EmailFormProps) {
               className={inputClassName}
             />
           </Field>
-          <Button type="submit">Show booking</Button>
+          <Button type="submit" size="lg" className="mt-1 bg-brand-700 hover:bg-brand-800">
+            Show booking
+          </Button>
         </form>
       </div>
     </div>

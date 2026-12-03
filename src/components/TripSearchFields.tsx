@@ -1,10 +1,10 @@
-import { ArrowLeftRight, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { ArrowLeftRight, CalendarDays } from "lucide-react";
+import { useNavigate } from "react-router";
 import type { Stop, TripSearchQuery } from "#shared/schemas";
 import { DatePicker } from "@/components/DatePicker";
 import { StopPicker } from "@/components/StopPicker";
 import { getPlaceName } from "@/utils/stops";
-import { addDaysToDate, formatCalendarDate } from "@/utils/time";
+import { formatCalendarDate } from "@/utils/time";
 import { getSearchPath } from "@/utils/trips";
 
 type TripSearchFieldsProps = {
@@ -15,9 +15,6 @@ type TripSearchFieldsProps = {
 
 export function TripSearchFields({ stops, search, today }: TripSearchFieldsProps) {
   const navigate = useNavigate();
-  const previousDate = addDaysToDate(search.date, -1);
-  const nextDate = addDaysToDate(search.date, 1);
-  const canGoBack = previousDate >= today;
 
   function showTrips(nextSearch: TripSearchQuery) {
     navigate(getSearchPath(nextSearch));
@@ -69,7 +66,7 @@ export function TripSearchFields({ stops, search, today }: TripSearchFieldsProps
         </button>
       </div>
 
-      <div className="flex h-14 items-center rounded-xl bg-white pl-2">
+      <div className="flex h-14 items-center rounded-xl bg-white px-2">
         <DatePicker
           id="date"
           ariaLabel="Date"
@@ -79,42 +76,18 @@ export function TripSearchFields({ stops, search, today }: TripSearchFieldsProps
           align="start"
           triggerClassName="flex h-full flex-1 items-center gap-3 rounded-xl px-2 text-left transition-colors hover:bg-slate-50 focus-visible:ring-3 focus-visible:ring-brand-600/25 data-popup-open:bg-slate-50"
         >
-          <CalendarDays size={18} className="shrink-0 text-slate-500" aria-hidden="true" />
+          <CalendarDays size={18} className="shrink-0 text-slate-600" aria-hidden="true" />
           <span>
-            <span className="block text-xs text-slate-500">Date</span>
+            <span className="block text-sm text-slate-600">Date</span>
             <span className="block font-medium text-slate-900">
               {formatCalendarDate(search.date)}
             </span>
           </span>
         </DatePicker>
-
-        {canGoBack ? (
-          <Link
-            to={getSearchPath({ ...search, date: previousDate })}
-            aria-label="Previous day"
-            className={dayButtonClassName}
-          >
-            <ChevronLeft size={20} aria-hidden="true" />
-          </Link>
-        ) : (
-          <span aria-hidden="true" className={`${dayButtonClassName} text-slate-300`}>
-            <ChevronLeft size={20} />
-          </span>
-        )}
-        <Link
-          to={getSearchPath({ ...search, date: nextDate })}
-          aria-label="Next day"
-          className={`mr-1.5 ${dayButtonClassName}`}
-        >
-          <ChevronRight size={20} aria-hidden="true" />
-        </Link>
       </div>
     </div>
   );
 }
-
-const dayButtonClassName =
-  "flex size-11 shrink-0 items-center justify-center rounded-full text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 
 type StopSelectProps = {
   id: string;
@@ -137,7 +110,7 @@ function StopSelect({ id, label, stops, value, onChange, className = "" }: StopS
       onChange={onChange}
       triggerClassName={`flex h-14 min-w-0 flex-col justify-center rounded-xl px-4 text-left transition-colors hover:bg-slate-50 focus-visible:ring-3 focus-visible:ring-brand-600/25 data-popup-open:bg-slate-50 md:flex-1 ${className}`}
     >
-      <span className="text-xs text-slate-500">{label}</span>
+      <span className="text-sm text-slate-600">{label}</span>
       <span className="w-full truncate pr-12 font-medium text-slate-900 md:pr-0">
         {stop !== undefined ? getPlaceName(stop.name) : value}
       </span>

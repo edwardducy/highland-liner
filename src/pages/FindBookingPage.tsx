@@ -77,7 +77,7 @@ export function FindBookingPage() {
       >
         <Field id="reference" label="Booking reference" error={errors.reference}>
           <div className={prefixedInputClassName}>
-            <span className="pl-3.5 font-medium text-slate-500">{BOOKING_REFERENCE_PREFIX}</span>
+            <span className="pl-3.5 font-medium text-slate-600">{BOOKING_REFERENCE_PREFIX}</span>
             <input
               id="reference"
               autoCapitalize="characters"
@@ -110,7 +110,10 @@ export function FindBookingPage() {
         </Field>
 
         {submitError !== null && (
-          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+          <p
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-semibold text-red-800"
+          >
             {submitError}
           </p>
         )}
@@ -129,7 +132,7 @@ export function FindBookingPage() {
 }
 
 const prefixedInputClassName =
-  "flex h-12 w-full items-center rounded-xl border border-input bg-white text-foreground shadow-xs transition-colors focus-within:border-brand-600 focus-within:ring-3 focus-within:ring-brand-600/20 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/15";
+  "flex h-12 w-full items-center rounded-xl border border-slate-500 bg-white text-slate-900 transition-colors focus-within:border-brand-600 focus-within:ring-3 focus-within:ring-brand-600/20 has-aria-invalid:border-red-600 has-aria-invalid:ring-3 has-aria-invalid:ring-red-600/15";
 
 function removeReferencePrefix(input: string): string {
   const upperCased = input.trimStart().toUpperCase();
@@ -150,7 +153,7 @@ function SavedBookings() {
 
   return (
     <section className="mt-6">
-      <h2 className="text-sm font-semibold text-slate-800">On this device</h2>
+      <h2 className="font-semibold">On this device</h2>
       <ul className={`mt-2 overflow-hidden ${cardClassName}`}>
         {savedBookings.map((booking) => (
           <li key={booking.reference} className="border-t border-slate-200 first:border-t-0">
@@ -158,7 +161,7 @@ function SavedBookings() {
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-sm font-semibold text-slate-800">Or look up another booking</p>
+      <p className="mt-6 font-semibold">Or look up another booking</p>
     </section>
   );
 }
@@ -170,7 +173,7 @@ function SavedBookingLink({ booking }: { booking: SavedBooking }) {
     <Link
       to={`/bookings/${booking.reference}`}
       state={state}
-      className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-brand-50/50"
+      className="flex min-h-16 items-center justify-between gap-3 px-5 py-3 hover:bg-brand-50/60"
     >
       <span className="min-w-0">
         <span className="block font-semibold">{booking.title}</span>

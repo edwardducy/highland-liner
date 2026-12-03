@@ -1,13 +1,14 @@
-import { CircleCheck, MapPin } from "lucide-react";
-import { useEffect } from "react";
+import { Check, CircleCheck, Copy, MapPin } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router";
 import type { BookingLookupResponse } from "#shared/schemas";
 import { BookingLoader, type BookingPageState } from "@/components/BookingLoader";
-import { cardClassName, FareLines } from "@/components/Checkout";
+import { cardClassName, SeatLines } from "@/components/Checkout";
 import { LogoMark } from "@/components/Logo";
 import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { QrCode } from "@/components/QrCode";
+import { Button } from "@/components/ui/button";
 import { ARRIVE_EARLY_MINUTES, isPaymentOverdue } from "@/utils/bookings";
 import { DISCOUNT_ID_HINTS, PASSENGER_TYPE_LABELS } from "@/utils/passengers";
 import { PAYMENT_METHOD_LABELS } from "@/utils/payments";
@@ -78,6 +79,7 @@ function ConfirmedTicket({ booking, contactEmail }: TicketContentProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16">
+      <TripAlert booking={booking} />
       {isTripCancelled ? (
         <h1 className="font-display text-2xl font-bold tracking-tight">
           Your trip to {toPlace} is cancelled
@@ -91,46 +93,40 @@ function ConfirmedTicket({ booking, contactEmail }: TicketContentProps) {
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight">
             You're booked to {toPlace}
           </h1>
-          <p className="mt-1 text-slate-600">
+          <p className="mt-1 text-slate-700">
             Show each passenger's QR code to the conductor when you board.
           </p>
         </>
       )}
-      <p className="mt-4 inline-flex items-baseline gap-2 rounded-xl bg-white px-4 py-2.5 ring-1 ring-slate-900/5">
-        <span className="text-sm text-slate-600">Booking reference</span>
-        <span className="font-display text-lg font-bold tracking-wider">{booking.reference}</span>
-      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p>
+          <span className="text-slate-700">Booking reference </span>
+          <span className="font-display text-xl font-bold tracking-wider">{booking.reference}</span>
+        </p>
+        <CopyButton value={booking.reference} />
+      </div>
 
-      <div className="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-6">
-          <TripAlert booking={booking} />
-          {!isTripCancelled && (
-            <>
-              <div className="lg:hidden">
-                <TerminalCard booking={booking} />
-              </div>
-              <ul className="grid gap-4 sm:grid-cols-2">
-                {booking.tickets.map((ticket) => (
-                  <BoardingPass key={ticket.seat_number} booking={booking} ticket={ticket} />
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_22rem] lg:gap-8">
+        {!isTripCancelled && (
+          <section aria-label="Boarding passes" className="min-w-0">
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {booking.tickets.map((ticket) => (
+                <BoardingPass key={ticket.seat_number} booking={booking} ticket={ticket} />
+              ))}
+            </ul>
+          </section>
+        )}
 
         <aside className="flex flex-col gap-6 lg:sticky lg:top-6">
-          {!isTripCancelled && (
-            <div className="hidden lg:block">
-              <TerminalCard booking={booking} />
-            </div>
-          )}
+          {!isTripCancelled && <TerminalCard booking={booking} />}
           <PaidCard booking={booking} />
           <p className="text-sm text-slate-600">
             This ticket is saved in this browser under{" "}
             <Link to="/find-booking" className="font-semibold text-brand-700 underline">
               Find my booking
             </Link>
-            . On another phone, open it with {booking.reference} and {contactEmail}.
+            . On another phone, open it with{" "}
+            <span className="whitespace-nowrap">{booking.reference}</span> and {contactEmail}.
           </p>
         </aside>
       </div>
@@ -145,12 +141,12 @@ function TripAlert({ booking }: { booking: BookingLookupResponse }) {
     return (
       <div
         role="alert"
-        className="rounded-2xl bg-red-50 px-5 py-4 text-red-800 ring-1 ring-red-200 sm:px-6"
+        className="mb-6 rounded-2xl border border-red-300 bg-red-50 px-5 py-4 text-red-900 sm:px-6"
       >
         <p className="font-semibold">
           Don't go to the terminal. You'll get your money back in full.
         </p>
-        {trip.remarks !== null && <p className="text-sm">{trip.remarks}</p>}
+        {trip.remarks !== null && <p>{trip.remarks}</p>}
       </div>
     );
   }
@@ -160,12 +156,15 @@ function TripAlert({ booking }: { booking: BookingLookupResponse }) {
   }
 
   return (
-    <div className="rounded-2xl bg-amber-50 px-5 py-4 text-amber-900 ring-1 ring-amber-200 sm:px-6">
+    <div
+      role="status"
+      className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-amber-900 sm:px-6"
+    >
       <p className="font-semibold">
         Delayed from {formatTime(trip.scheduled_departure_at)} to{" "}
         {formatTime(getDepartureTime(trip))}
       </p>
-      {trip.remarks !== null && <p className="text-sm">{trip.remarks}</p>}
+      {trip.remarks !== null && <p>{trip.remarks}</p>}
     </div>
   );
 }
@@ -175,13 +174,12 @@ function TerminalCard({ booking }: { booking: BookingLookupResponse }) {
 
   return (
     <section className={`px-5 py-5 sm:px-6 ${cardClassName}`}>
-      <h2 className="font-semibold">
-        Be at {booking.from_stop.name} by {formatTime(beThereBy)}
+      <h2 className="text-lg font-semibold">
+        Be at {booking.from_stop.name} by{" "}
+        <span className="whitespace-nowrap">{formatTime(beThereBy)}</span>
       </h2>
-      <p className="mt-1 text-sm text-slate-600">
-        {ARRIVE_EARLY_MINUTES} minutes before departure.
-      </p>
-      <p className="mt-3 flex items-start gap-2 text-sm text-slate-700">
+      <p className="mt-1 text-slate-700">{ARRIVE_EARLY_MINUTES} minutes before departure.</p>
+      <p className="mt-3 flex items-start gap-2 text-slate-700">
         <MapPin size={18} className="mt-0.5 shrink-0 text-brand-700" aria-hidden="true" />
         {booking.from_stop.address}
       </p>
@@ -189,7 +187,7 @@ function TerminalCard({ booking }: { booking: BookingLookupResponse }) {
         href={getMapLink(booking.from_stop)}
         target="_blank"
         rel="noreferrer"
-        className="mt-3 inline-block text-sm font-semibold text-brand-700 underline underline-offset-4"
+        className="mt-1 inline-flex min-h-12 items-center font-semibold text-brand-700 underline underline-offset-4"
       >
         Open in Google Maps
       </a>
@@ -200,17 +198,20 @@ function TerminalCard({ booking }: { booking: BookingLookupResponse }) {
 function PaidCard({ booking }: { booking: BookingLookupResponse }) {
   return (
     <section className={cardClassName}>
+      <h2 className="border-b border-slate-200 px-5 py-4 text-lg font-semibold sm:px-6">Receipt</h2>
       <div className="px-5 py-4 sm:px-6">
-        <FareLines fareCentavos={booking.fare_centavos} passengers={booking.tickets} />
+        <SeatLines fareCentavos={booking.fare_centavos} passengers={booking.tickets} />
       </div>
       <div className="border-t border-slate-200 px-5 py-4 sm:px-6">
         <p className="flex items-baseline justify-between font-semibold">
           <span>Total paid</span>
-          <span className="text-xl tabular-nums">{formatPeso(booking.total_centavos)}</span>
+          <span className="font-display text-2xl font-bold tabular-nums">
+            {formatPeso(booking.total_centavos)}
+          </span>
         </p>
         {booking.payment_method !== null && (
-          <p className="text-sm text-slate-600">
-            With {PAYMENT_METHOD_LABELS[booking.payment_method]}
+          <p className="text-slate-700">
+            Paid with {PAYMENT_METHOD_LABELS[booking.payment_method]}
           </p>
         )}
       </div>
@@ -228,7 +229,7 @@ function BoardingPass({ booking, ticket }: BoardingPassProps) {
   const qrValue = `${booking.reference}-${ticket.seat_number}`;
 
   return (
-    <li className="overflow-hidden rounded-2xl bg-brand-700 text-white">
+    <li className="flex flex-col overflow-hidden rounded-2xl bg-brand-700 text-white">
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <span className="flex items-center gap-2 text-sm font-bold">
           <LogoMark tileColor="fill-white" markColor="stroke-brand-700" className="size-6" />
@@ -246,20 +247,20 @@ function BoardingPass({ booking, ticket }: BoardingPassProps) {
         <PassField label="Class" value={booking.trip.bus_class_name} align="right" />
       </div>
       <div className="flex justify-between gap-3 px-5 pt-3 pb-5">
-        <PassField label="Passenger" value={ticket.passenger_name} />
+        <PassField label="Passenger" value={ticket.passenger_name} canWrap />
         <PassField
           label="Fare"
           value={PASSENGER_TYPE_LABELS[ticket.passenger_type]}
           align="right"
         />
       </div>
-      <div className="flex flex-col items-center bg-white px-5 pt-5 pb-4 text-slate-900">
-        <QrCode value={qrValue} className="size-36" />
-        <p className="mt-2 text-xs font-semibold tracking-[0.25em] text-slate-600 uppercase">
+      <div className="flex flex-1 flex-col items-center bg-white px-5 pt-5 pb-4 text-slate-900">
+        <QrCode value={qrValue} className="size-40" />
+        <p className="mt-2 text-sm font-semibold tracking-widest text-slate-700">
           {booking.reference} · Seat {ticket.seat_number}
         </p>
         {ticket.passenger_type !== "regular" && (
-          <p className="mt-3 w-full rounded-lg bg-amber-50 px-3 py-2 text-center text-sm font-medium text-amber-900">
+          <p className="mt-3 w-full rounded-lg bg-amber-50 px-3 py-2 text-center font-medium text-amber-900">
             {DISCOUNT_ID_HINTS[ticket.passenger_type]}
           </p>
         )}
@@ -272,13 +273,14 @@ type PassFieldProps = {
   label: string;
   value: string;
   align?: "left" | "right";
+  canWrap?: boolean;
 };
 
-function PassField({ label, value, align = "left" }: PassFieldProps) {
+function PassField({ label, value, align = "left", canWrap = false }: PassFieldProps) {
   return (
     <div className={`min-w-0 ${align === "right" ? "text-right" : ""}`}>
-      <p className="text-[11px] font-semibold tracking-wider text-brand-200 uppercase">{label}</p>
-      <p className="truncate font-semibold">{value}</p>
+      <p className="text-sm text-brand-100">{label}</p>
+      <p className={`font-semibold ${canWrap ? "break-words" : "truncate"}`}>{value}</p>
     </div>
   );
 }
@@ -292,8 +294,29 @@ type PassPlaceProps = {
 function PassPlace({ label, name, align = "left" }: PassPlaceProps) {
   return (
     <div className={`min-w-0 ${align === "right" ? "text-right" : ""}`}>
-      <p className="text-[11px] font-semibold tracking-wider text-brand-200 uppercase">{label}</p>
+      <p className="text-sm text-brand-100">{label}</p>
       <p className="truncate font-display text-3xl leading-tight font-extrabold">{name}</p>
     </div>
+  );
+}
+
+function CopyButton({ value }: { value: string }) {
+  const [isCopied, setIsCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch {
+      setIsCopied(false);
+    }
+  }
+
+  return (
+    <Button type="button" variant="outline" onClick={copy} className="min-h-12">
+      {isCopied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+      <span aria-live="polite">{isCopied ? "Copied" : "Copy"}</span>
+    </Button>
   );
 }

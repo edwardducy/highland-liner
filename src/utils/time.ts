@@ -66,3 +66,22 @@ export function formatCountdown(ms: number): string {
   const seconds = totalSeconds % 60;
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
+
+const WEEKDAY = new Intl.DateTimeFormat("en-PH", { weekday: "short", timeZone: "Asia/Manila" });
+
+export function formatTabDate(date: string): { weekday: string; monthAndDay: string } {
+  const parsed = parsePhilippineDate(date);
+  return { weekday: WEEKDAY.format(parsed), monthAndDay: MONTH_AND_DAY.format(parsed) };
+}
+
+export function formatDuration(startAt: string, endAt: string): string {
+  const totalMinutes = Math.round((Date.parse(endAt) - Date.parse(startAt)) / MINUTE_MS);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours === 0) {
+    return `${minutes} min`;
+  }
+
+  return minutes === 0 ? `${hours} hr` : `${hours} hr ${minutes} min`;
+}

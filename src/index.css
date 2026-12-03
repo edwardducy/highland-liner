@@ -84,6 +84,9 @@
   html {
     @apply font-sans;
   }
+  html:has([data-checkout-bar]) {
+    @apply scroll-pb-24 lg:scroll-pb-0;
+  }
 }
 
 .ticket-stub-top {

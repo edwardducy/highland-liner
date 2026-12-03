@@ -49,7 +49,7 @@ export function Layout() {
 function CheckoutFooter() {
   return (
     <footer className="border-t border-slate-200 bg-cream">
-      <p className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-5 text-xs text-slate-600">
+      <p className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-5 text-sm text-slate-600">
         <ShieldCheck size={18} className="shrink-0 text-brand-700" aria-hidden="true" />
         We never ask for payment by remittance or to a personal GCash or Maya number.
       </p>
