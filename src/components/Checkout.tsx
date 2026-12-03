@@ -218,7 +218,7 @@ export function FareLines({ fareCentavos, passengers }: FareLinesProps) {
               {PASSENGER_TYPE_LABELS[passenger.passenger_type]} discount, seat{" "}
               {passenger.seat_number}
             </span>
-            <span className="tabular-nums">−{formatPeso(discountCentavos)}</span>
+            <span className="whitespace-nowrap tabular-nums">−{formatPeso(discountCentavos)}</span>
           </li>
         );
       })}

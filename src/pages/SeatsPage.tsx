@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import {
   CreateBookingRequestSchema,
   MAX_SEATS_PER_BOOKING,
@@ -24,10 +24,11 @@ import { PageMessage } from "@/components/PageMessage";
 import { PageTitle } from "@/components/PageTitle";
 import { SeatLegend, SeatMap } from "@/components/SeatMap";
 import { Button } from "@/components/ui/button";
-import { useCreateBooking } from "@/queries/bookings";
+import { ApiError, useCreateBooking } from "@/queries/bookings";
 import { useStops } from "@/queries/stops";
 import { useTripDetails, useTripSeats } from "@/queries/trips";
-import { PASSENGER_TYPE_LABELS } from "@/utils/passengers";
+import { DISCOUNT_ID_HINTS, PASSENGER_TYPE_LABELS } from "@/utils/passengers";
+import { saveBooking } from "@/utils/savedBookings";
 import { getPlaceName, getStopName } from "@/utils/stops";
 import { getDepartureTime, getSearchPath } from "@/utils/trips";
 
@@ -51,6 +52,14 @@ const EMPTY_ERRORS: FormErrors = { passengerNames: {} };
 type Step = 1 | 2;
 
 const FORM_ID = "booking-form";
+const DETAILS_STEP_PARAM = "details";
+
+// Marks the history entry pushed when moving to Details, so going back to Seats can pop it.
+type DetailsStepState = { cameFromSeats: true };
+
+function cameFromSeats(state: unknown): boolean {
+  return typeof state === "object" && state !== null && "cameFromSeats" in state;
+}
 
 export function SeatsPage() {
   const params = useParams();
@@ -135,12 +144,14 @@ type BookingFormProps = {
 
 function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const stops = useStops();
   const booking = useCreateBooking(trip.id);
 
-  const [step, setStep] = useState<Step>(1);
   const [passengers, setPassengers] = useState<Passenger[]>([]);
-  const [contactName, setContactName] = useState("");
+  // The contact is usually the first passenger, so their name is used until it's changed.
+  const [contactName, setContactName] = useState<string | null>(null);
   const [contactMobile, setContactMobile] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [errors, setErrors] = useState<FormErrors>(EMPTY_ERRORS);
@@ -157,6 +168,12 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     details: getTripDetails(getDepartureTime(trip), trip.bus_class_name),
     changePath: searchPath,
   };
+
+  // The step lives in the URL so the phone's back button returns to the seat map instead of
+  // leaving the booking. Without chosen seats (say, after a reload) there are no details to fill.
+  const step: Step =
+    searchParams.get("step") === DETAILS_STEP_PARAM && passengers.length > 0 ? 2 : 1;
+  const shownContactName = contactName ?? passengers[0]?.passenger_name ?? "";
 
   if (!trip.is_booking_open) {
     return (
@@ -213,16 +230,31 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     );
   }
 
-  function goToStep(nextStep: Step) {
-    setStep(nextStep);
-    window.scrollTo({ top: 0 });
+  function goToDetails() {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("step", DETAILS_STEP_PARAM);
+    const state: DetailsStepState = { cameFromSeats: true };
+    setSearchParams(nextParams, { state });
+  }
+
+  function goBackToSeats() {
+    booking.reset();
+
+    if (cameFromSeats(location.state)) {
+      navigate(-1);
+      return;
+    }
+
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("step");
+    setSearchParams(nextParams, { replace: true });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (step === 1) {
-      goToStep(2);
+      goToDetails();
       return;
     }
 
@@ -230,7 +262,7 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
       trip_id: trip.id,
       from,
       to,
-      contact_name: contactName,
+      contact_name: shownContactName,
       contact_mobile: contactMobile,
       contact_email: contactEmail,
       passengers,
@@ -246,8 +278,21 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
     setErrors(EMPTY_ERRORS);
     booking.mutate(result.data, {
       onSuccess: (reference) => {
+        saveBooking({
+          reference,
+          contactEmail: result.data.contact_email,
+          title: checkoutTrip.title,
+          departureAt: getDepartureTime(trip),
+        });
         const state: BookingPageState = { contactEmail: result.data.contact_email };
-        navigate(`/bookings/${reference}/payment`, { state });
+        // Replace, so going back can't resubmit a form whose seats are now held.
+        navigate(`/bookings/${reference}/payment`, { state, replace: true });
+      },
+      onError: (error) => {
+        // The seat map marks the seats someone else just took, so send the rider there.
+        if (error instanceof ApiError && error.code === "seat_taken") {
+          goBackToSeats();
+        }
       },
     });
   }
@@ -277,7 +322,7 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
       buttonLabel={buttonLabel}
       isButtonDisabled={passengers.length === 0 || lostSeats.length > 0 || booking.isPending}
       barLabel={barLabel}
-      onGoBack={() => goToStep(1)}
+      onGoBack={goBackToSeats}
     >
       <PageTitle title={title} />
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex min-w-0 flex-col gap-6">
@@ -335,14 +380,19 @@ function BookingForm({ trip, from, to, layout, takenSeats }: BookingFormProps) {
             </section>
 
             <section className={cardClassName}>
-              <h2 className="border-b border-slate-200 px-5 py-4 font-semibold sm:px-6">Contact</h2>
+              <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
+                <h2 className="font-semibold">Contact</h2>
+                <p className="text-sm text-slate-600">
+                  Who we call or email if the trip is delayed or cancelled.
+                </p>
+              </div>
               <div className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-6">
                 <div className="sm:col-span-2">
                   <Field id="contact-name" label="Full name" error={errors.contact_name}>
                     <input
                       id="contact-name"
                       autoComplete="name"
-                      value={contactName}
+                      value={shownContactName}
                       onChange={(event) => {
                         setContactName(event.target.value);
                         clearContactError("contact_name");
@@ -450,6 +500,11 @@ function PassengerFields({ passenger, error, onChange }: PassengerFieldsProps) {
             </label>
           ))}
         </div>
+        {passenger.passenger_type !== "regular" && (
+          <p className="mt-2 text-sm text-slate-600">
+            {DISCOUNT_ID_HINTS[passenger.passenger_type]} Without it, you pay the regular fare.
+          </p>
+        )}
       </fieldset>
     </li>
   );
